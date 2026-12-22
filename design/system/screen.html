@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Reminder Screen</title>
+<!--
+  One phone, driven into a single state by URL parameters. Used by screens.html.
+  It runs the unchanged prototype.js; the hidden panel below gives it the
+  elements it expects.
+    ?steps=[["scen","mixed"],["jump","Car detail"],["act","[data-act=km]"],["type","#pf-k-km","90000"],["scroll","bottom"]]
+    &platform=ios|android  &theme=light|dark  &h=844|auto  &id=<frame id for height messages>
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font-family: var(--font-sans); overflow: hidden; }
+  .phone { width: 410px; height: 864px; padding: 10px; border-radius: 56px; background: #111214; }
+  .screen { width: 390px; height: 844px; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: var(--background); color: var(--on-surface); font-family: var(--font-sans); }
+  /* Phone chrome: same rules as the prototype in index.html */
+  .sb { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; color: var(--on-surface); position: relative; z-index: 25; }
+  .sb.ios { height: 47px; padding: 0 30px 0 38px; font: 600 16px -apple-system, 'SF Pro Text', system-ui, sans-serif; }
+  .sb.android { height: 36px; padding: 0 22px; font: 500 14px var(--font-sans); }
+  .sb .icons { display: flex; gap: 6px; align-items: center; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; border-radius: 17px; background: #000; z-index: 60; }
+  .island.android { width: 12px; height: 12px; top: 12px; border-radius: 6px; }
+  .hb { flex-shrink: 0; display: flex; justify-content: center; }
+  .hb span { background: var(--on-surface); }
+  .hb.ios { height: 34px; align-items: flex-end; padding-bottom: 8px; }
+  .hb.ios span { width: 134px; height: 5px; border-radius: 3px; }
+  .hb.android { height: 24px; align-items: center; }
+  .hb.android span { width: 108px; height: 4px; border-radius: 2px; }
+  .hb.overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 45; pointer-events: none; }
+  .screen .scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .screen .scroll::-webkit-scrollbar { display: none; }
+  .proto-fab { position: absolute; right: 16px; z-index: 10; }
+  /* Full-length mode: the scroll area grows instead of scrolling */
+  .full .screen .scroll { overflow: visible; flex: none; }
+  /* Static frames: no entrance animations */
+  .scrim, .sheet, .dialog, .ios-alert, .snackbar-host { animation: none !important; }
+  .stub { display: none; }
+</style>
+<script>
+  // Static gallery: keep snackbars on screen (the prototype hides them after 4.5 s)
+  // and never let the prototype scroll the gallery page.
+  (function () {
+    const st = window.setTimeout;
+    window.setTimeout = function (fn, ms) { return ms >= 4000 ? 0 : st.apply(window, arguments); };
+    Element.prototype.scrollIntoView = function () {};
+    const focus = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function () { return focus.call(this, { preventScroll: true }); };
+    const p = new URLSearchParams(location.search);
+    document.documentElement.setAttribute('data-theme', p.get('theme') === 'dark' ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17v2M19 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></symbol>
+  <symbol id="i-shieldplus" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 9v6M9 12h6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M9 3h6v3H9z"/><path d="M7 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-1"/><path d="M9 14l2 2 4-4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-arrowback" viewBox="0 0 24 24"><path d="M20 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M4.5 18a9 9 0 1 1 15 0"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/></symbol>
+</svg>
+
+<div class="phone"><div class="screen" id="screen"></div></div>
+
+<!-- Hidden copies of the prototype panel that prototype.js expects -->
+<div class="stub" aria-hidden="true">
+  <button data-platform="ios" aria-pressed="true">iOS</button>
+  <button data-platform="android" aria-pressed="false">Android</button>
+  <div id="scenarios"></div>
+  <div id="jumps"></div>
+  <div id="proto-state"></div>
+</div>
+
+<script src="ui.js"></script>
+<script src="prototype.js"></script>
+<script>
+  (function () {
+    const p = new URLSearchParams(location.search);
+    const root = document.getElementById('screen');
+    const err = (m) => { root.insertAdjacentHTML('beforeend', `<div style="position:absolute;inset:auto 12px 60px;z-index:99;background:#BA1A1A;color:#fff;padding:8px 10px;border-radius:8px;font:12px monospace">${m}</div>`); };
+    const click = (el, what) => { if (!el) throw new Error('not found: ' + what); el.click(); };
+    try {
+      const platform = p.get('platform') === 'android' ? 'android' : 'ios';
+      click(document.querySelector(`[data-platform="${platform}"]`), 'platform');
+      const steps = JSON.parse(p.get('steps') || '[]');
+      for (const [kind, a, b] of steps) {
+        if (kind === 'scen') click(document.querySelector(`[data-scen="${a}"]`), 'scenario ' + a);
+        else if (kind === 'jump') click([...document.querySelectorAll('[data-jump]')].find((x) => x.textContent === a), 'jump ' + a);
+        else if (kind === 'act') click(root.querySelector(a), a);
+        else if (kind === 'type') {
+          const el = root.querySelector(a); if (!el) throw new Error('not found: ' + a);
+          el.value = b; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        else if (kind === 'scroll') { const s = root.querySelector('.scroll'); if (s) s.scrollTop = a === 'bottom' ? s.scrollHeight : Number(a); }
+      }
+      if (document.activeElement) document.activeElement.blur();
+    } catch (e) { err(e.message); }
+
+    // Height: fixed, or "auto" = grow to show the whole screen without scrolling
+    const h = p.get('h');
+    const phone = document.querySelector('.phone');
+    function fit() {
+      let height = 844;
+      if (h === 'auto') {
+        document.body.classList.add('full');
+        const kids = [...root.children].filter((c) => getComputedStyle(c).position !== 'absolute');
+        height = Math.max(844, kids.reduce((sum, c) => sum + c.getBoundingClientRect().height, 0));
+      } else if (h) height = Number(h);
+      root.style.height = height + 'px';
+      phone.style.height = height + 20 + 'px';
+      parent.postMessage({ crFrame: p.get('id'), height: height + 20 }, '*');
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  })();
+</script>
+</body>
+</html>

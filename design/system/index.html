@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Reminder Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,400;1,500&family=Roboto+Mono:wght@100;300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* ---------- Docs site chrome (not part of the app) ---------- */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--background); color: var(--on-surface); font-family: var(--font-sans); }
+  a { color: var(--primary); }
+  .top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--outline-variant); }
+  .top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 10px 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 18px/24px var(--font-sans); color: var(--on-surface); text-decoration: none; margin-right: auto; }
+  .brand i { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); color: var(--on-primary); display: inline-flex; align-items: center; justify-content: center; }
+  .brand i .ic { width: 20px; height: 20px; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs a { height: 40px; padding: 0 16px; border-radius: 20px; display: inline-flex; align-items: center; text-decoration: none; color: var(--on-surface-variant); font: 500 14px/20px var(--font-sans); }
+  .tabs a[aria-current="page"] { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .seg.sm button { height: 36px; padding: 0 14px; }
+
+  .layout { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .side { flex: 0 0 240px; position: sticky; top: 61px; max-height: calc(100vh - 61px); overflow-y: auto; padding: 20px 12px 40px 20px; }
+  .side h4 { margin: 18px 8px 6px; font: 500 12px/16px var(--font-sans); letter-spacing: 0.6px; text-transform: uppercase; color: var(--on-surface-variant); }
+  .side a { display: block; padding: 7px 12px; border-radius: 18px; text-decoration: none; color: var(--on-surface); font: 400 14px/20px var(--font-sans); }
+  .side a:hover { background: var(--surface-container); }
+  .content { flex: 999 1 560px; min-width: 0; padding: 24px 32px 120px; max-width: 1200px; }
+  .page { display: none; }
+  .page.on { display: block; }
+  .doc-sec { padding: 28px 0 40px; border-bottom: 1px solid var(--outline-variant); scroll-margin-top: 72px; }
+  .doc-sec > h2 { margin: 0 0 6px; font: 500 28px/36px var(--font-sans); letter-spacing: -0.2px; }
+  .doc-sec > h3 { margin: 28px 0 10px; font: 500 18px/24px var(--font-sans); }
+  .lead { margin: 0 0 20px; max-width: 760px; font: 400 15px/24px var(--font-sans); color: var(--on-surface-variant); }
+  .note { font: 400 13px/18px var(--font-sans); color: var(--on-surface-variant); }
+  .demo { background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 16px; padding: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .demo.col { flex-direction: column; }
+  .demo.white { background: var(--surface-container-lowest); }
+  .demo .cell { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+  .demo .cell > small, .cap { font: 500 11px/16px var(--font-mono); color: var(--on-surface-variant); letter-spacing: 0.2px; }
+  .w-phone { width: 358px; max-width: 100%; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  table.tbl { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--font-sans); }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--outline-variant); border-radius: 16px; background: var(--surface-container-lowest); }
+  .tbl th, .tbl td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--outline-variant); vertical-align: middle; }
+  .tbl th { font: 500 12px/16px var(--font-sans); letter-spacing: 0.4px; text-transform: uppercase; color: var(--on-surface-variant); background: var(--surface-container-low); white-space: nowrap; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl code, code { font: 500 12.5px/18px var(--font-mono); background: var(--surface-container); padding: 1px 6px; border-radius: 4px; }
+  .used { display: inline-flex; height: 22px; padding: 0 8px; align-items: center; border-radius: 11px; font: 500 11px/16px var(--font-sans); background: var(--primary-container); color: var(--on-primary-container); }
+  .unused { display: inline-flex; height: 22px; padding: 0 8px; align-items: center; border-radius: 11px; font: 500 11px/16px var(--font-sans); background: var(--surface-container); color: var(--on-surface-variant); }
+
+  .sw-group { margin-bottom: 20px; }
+  .sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .sw { border-radius: 12px; overflow: hidden; border: 1px solid var(--outline-variant); background: var(--surface-container-lowest); }
+  .sw .chip-c { height: 64px; display: flex; align-items: flex-end; padding: 8px 10px; font: 500 12px/16px var(--font-sans); }
+  .sw .meta { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .sw .meta b { font: 500 13px/18px var(--font-sans); }
+  .sw .meta code { background: transparent; padding: 0; font-size: 12px; color: var(--on-surface-variant); }
+  .sw .meta .pair { display: flex; justify-content: space-between; gap: 8px; }
+
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .icon-cell { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); }
+  .icon-cell div { display: flex; flex-direction: column; min-width: 0; }
+  .icon-cell b { font: 500 13px/18px var(--font-sans); }
+  .icon-cell span { font: 400 11px/14px var(--font-mono); color: var(--on-surface-variant); overflow: hidden; text-overflow: ellipsis; }
+
+  .weight-row { display: flex; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--outline-variant); flex-wrap: wrap; }
+  .weight-row .sample { font-size: 26px; line-height: 34px; flex: 1; min-width: 240px; }
+  .weight-row .w { width: 150px; font: 500 12px/16px var(--font-mono); color: var(--on-surface-variant); }
+
+  .space-bar { height: 16px; background: var(--primary); border-radius: 3px; }
+  .shape-box { width: 96px; height: 64px; background: var(--primary-container); border: 1px solid var(--primary); }
+  .elev-box { width: 140px; height: 80px; border-radius: 16px; background: var(--surface-container-lowest); display: flex; align-items: center; justify-content: center; font: 500 13px/18px var(--font-mono); color: var(--on-surface-variant); }
+
+  /* Phone used in docs (static) and prototype */
+  .phone { width: 410px; height: 864px; padding: 10px; border-radius: 56px; background: #111214; box-shadow: 0 24px 60px rgba(20, 20, 30, 0.25); flex-shrink: 0; }
+  .screen { width: 390px; height: 844px; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: var(--background); color: var(--on-surface); font-family: var(--font-sans); }
+  .mini-screen { position: relative; width: 358px; max-width: 100%; height: 420px; border-radius: 24px; overflow: hidden; background: var(--background); border: 1px solid var(--outline-variant); }
+
+  /* Prototype phone chrome */
+  .sb { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; color: var(--on-surface); position: relative; z-index: 25; }
+  .sb.ios { height: 47px; padding: 0 30px 0 38px; font: 600 16px -apple-system, 'SF Pro Text', system-ui, sans-serif; }
+  .sb.android { height: 36px; padding: 0 22px; font: 500 14px var(--font-sans); }
+  .sb .icons { display: flex; gap: 6px; align-items: center; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; border-radius: 17px; background: #000; z-index: 60; }
+  .island.android { width: 12px; height: 12px; top: 12px; border-radius: 6px; }
+  .hb { flex-shrink: 0; display: flex; justify-content: center; }
+  .hb span { background: var(--on-surface); }
+  .hb.ios { height: 34px; align-items: flex-end; padding-bottom: 8px; }
+  .hb.ios span { width: 134px; height: 5px; border-radius: 3px; }
+  .hb.android { height: 24px; align-items: center; }
+  .hb.android span { width: 108px; height: 4px; border-radius: 2px; }
+  .hb.overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 45; pointer-events: none; }
+  .screen .scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .screen .scroll::-webkit-scrollbar { display: none; }
+  .proto-fab { position: absolute; right: 16px; z-index: 10; }
+
+  /* Prototype layout */
+  .proto { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding-top: 16px; }
+  .proto-panel { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px; max-width: 560px; }
+  .panel-card { background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .panel-card h3 { margin: 0; font: 500 16px/24px var(--font-sans); }
+  .panel-card p { margin: 0; }
+  .jump-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jump-grid .chip { height: 36px; }
+  .proto-state { font: 500 12px/18px var(--font-mono); color: var(--on-surface-variant); background: var(--surface-container); border-radius: 8px; padding: 8px 10px; }
+
+  @media (max-width: 860px) {
+    .side { position: static; flex: 1 1 100%; max-height: none; padding: 12px 16px 0; display: flex; flex-wrap: wrap; gap: 4px; }
+    .side h4 { width: 100%; margin: 8px 4px 2px; }
+    .side a { padding: 6px 10px; background: var(--surface-container); }
+    .content { padding: 16px 16px 80px; }
+    .top-in { padding: 10px 16px; }
+  }
+  @media (max-width: 460px) {
+    .phone { zoom: 0.82; }
+    .demo { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================ ICON SPRITE ============================ -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17v2M19 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></symbol>
+  <symbol id="i-shieldplus" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 9v6M9 12h6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M9 3h6v3H9z"/><path d="M7 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-1"/><path d="M9 14l2 2 4-4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-arrowback" viewBox="0 0 24 24"><path d="M20 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M4.5 18a9 9 0 1 1 15 0"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#foundations"><i><svg class="ic"><use href="#i-car"/></svg></i>Car Reminder · Design System</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#foundations" data-tab="foundations">Foundations</a>
+      <a href="#components" data-tab="components">Components</a>
+      <a href="#prototype" data-tab="prototype">Prototype</a>
+      <a href="screens.html">Screens</a>
+    </nav>
+    <div class="seg sm" role="group" aria-label="Theme">
+      <button type="button" data-theme-btn="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ========================================================================= -->
+<!-- FOUNDATIONS                                                               -->
+<!-- ========================================================================= -->
+<aside class="side" data-side="foundations">
+  <h4>Foundations</h4>
+  <a href="#f-type">Typography</a>
+  <a href="#f-color">Color</a>
+  <a href="#f-status">Status rules</a>
+  <a href="#f-space">Spacing</a>
+  <a href="#f-shape">Shape</a>
+  <a href="#f-elev">Elevation</a>
+  <a href="#f-icons">Icons</a>
+  <a href="#f-format">Dates &amp; numbers</a>
+</aside>
+<aside class="side" data-side="components">
+  <h4>Actions</h4>
+  <a href="#c-buttons">Buttons</a>
+  <a href="#c-iconbtn">Icon buttons</a>
+  <a href="#c-fab">FAB</a>
+  <h4>Selection</h4>
+  <a href="#c-chips">Filter chips</a>
+  <a href="#c-seg">Segmented button</a>
+  <a href="#c-switch">Switch</a>
+  <h4>Input</h4>
+  <a href="#c-fields">Text fields</a>
+  <h4>Display</h4>
+  <a href="#c-status">Status chip</a>
+  <a href="#c-plate">Plate tag</a>
+  <a href="#c-progress">Progress</a>
+  <a href="#c-carcard">Car card</a>
+  <a href="#c-items">Tracked item rows</a>
+  <a href="#c-oil">Oil card</a>
+  <a href="#c-km">Km card</a>
+  <a href="#c-history">History item</a>
+  <a href="#c-settings">Settings row</a>
+  <a href="#c-empty">Empty states</a>
+  <h4>Navigation</h4>
+  <a href="#c-appbar">Top app bars</a>
+  <h4>Feedback</h4>
+  <a href="#c-banner">Banners</a>
+  <a href="#c-sheet">Bottom sheets</a>
+  <a href="#c-dialog">Dialogs</a>
+  <a href="#c-snack">Snackbar</a>
+  <a href="#c-menu">Menu</a>
+  <a href="#c-notif">Notifications</a>
+</aside>
+<aside class="side" data-side="prototype">
+  <h4>Prototype</h4>
+  <a href="#prototype">Phone</a>
+  <a href="#p-scen">Scenarios</a>
+  <a href="#p-jump">Jump to a state</a>
+</aside>
+
+<main class="content">
+
+<!-- ============================ FOUNDATIONS PAGE ============================ -->
+<div class="page" id="page-foundations">
+
+  <section class="doc-sec" id="f-type">
+    <h2>Typography</h2>
+    <p class="lead">Two families, both from Google Fonts and both under the Apache 2.0 licence. <b>Roboto</b> is used for everything in the UI. <b>Roboto Mono</b> is used only for licence plates, so they read like the stamped characters on a real plate. iOS doesn't ship Roboto, so both are bundled as <code>.ttf</code> files in <code>composeResources/font</code> and wired into the Material 3 <code>Typography</code>. That way Android and iOS look identical.</p>
+
+    <h3>Roboto: all available variants</h3>
+    <p class="note">Roboto comes in 9 weights, 100–900, each with an italic. It's also available as a variable font (<code>wght</code> 100–900, <code>wdth</code> 75–100). The app ships only the weights marked “used”, which keeps the binary small.</p>
+    <div id="roboto-weights"></div>
+
+    <h3>Roboto Mono: all available variants</h3>
+    <p class="note">7 weights, 100–700, each with an italic. The app uses Medium 500 for the plate in the top app bar and SemiBold 600 for plate tags.</p>
+    <div id="mono-weights"></div>
+
+    <h3>Files to bundle</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>File</th><th>Weight</th><th>Used by</th></tr></thead>
+      <tbody>
+        <tr><td><code>roboto_regular.ttf</code></td><td>400</td><td>Body, field input, display</td></tr>
+        <tr><td><code>roboto_medium.ttf</code></td><td>500</td><td>Titles, headlines, labels, buttons, chips</td></tr>
+        <tr><td><code>roboto_mono_medium.ttf</code></td><td>500</td><td>Plate in the top app bar (<code>plateLarge</code>)</td></tr>
+        <tr><td><code>roboto_mono_semibold.ttf</code></td><td>600</td><td>Plate tags (<code>plate</code>)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Type scale</h3>
+    <p class="note">This is the Material 3 scale with two changes for this app. Headlines use weight 500 instead of 400, so screen titles hold their own next to cards. Body Small is 13/18 instead of 12/16, because secondary text such as due dates has to stay readable at arm's length. The app-specific styles go in a separate <code>AppTypography</code>.</p>
+    <div class="tbl-wrap"><table class="tbl" id="type-table">
+      <thead><tr><th>Token</th><th>Sample</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Used for</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3>Turkish glyph check</h3>
+    <div class="demo white col">
+      <span class="t-headline-m">Muayene tarihi yaklaşıyor · Şubat · Çarşamba</span>
+      <span class="t-body-l">ğ Ğ ı İ ş Ş ç Ç ö Ö ü Ü: “İstanbul” uppercases to “İSTANBUL”, not “ISTANBUL”. Apply case changes with the Turkish locale.</span>
+      <span class="plate lg">06 ÇĞŞ 482</span>
+      <span class="note">Plates use only Latin letters, but Roboto Mono covers Turkish glyphs anyway.</span>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="f-color">
+    <h2>Color</h2>
+    <p class="lead">These are Material 3 colour roles. The hex values below are read live from <code>tokens.css</code>, so they always match what the components use. The left value is light mode and the right value is dark mode. Click a swatch to copy its light-mode hex. Roles with a Compose name map 1:1 to <code>ColorScheme</code>; the status roles live in a custom <code>AppColors</code> provided through a <code>CompositionLocal</code>.</p>
+    <div id="swatches"></div>
+  </section>
+
+  <section class="doc-sec" id="f-status">
+    <h2>Status rules</h2>
+    <p class="lead">Every tracked item shows exactly one of three statuses, styled the same way on every screen (spec: Status rules). The car list shows each car's most urgent item.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Status</th><th>When</th><th>Chip</th><th>Icon</th><th>Copy</th></tr></thead>
+      <tbody>
+        <tr><td><b>OK</b></td><td>More than 14 days left</td><td><span class="status ok">83 days</span></td><td><span class="item-ic ok"><svg class="ic"><use href="#i-shield"/></svg></span></td><td>“N days”</td></tr>
+        <tr><td><b>Due soon</b></td><td>14 days or fewer left (including today)</td><td><span class="status soon">12 days</span> <span class="status soon">Today</span></td><td><span class="item-ic soon"><svg class="ic"><use href="#i-drop"/></svg></span></td><td>“N days”, “Tomorrow”, “Today”</td></tr>
+        <tr><td><b>Overdue</b></td><td>Due date has passed, or the oil km limit is reached</td><td><span class="status over">5 days overdue</span></td><td><span class="item-ic over"><svg class="ic"><use href="#i-clip"/></svg></span></td><td>“N days overdue”, “1 day overdue”, “Km limit reached”</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top: 12px">Accessibility: the status is never shown by colour alone. The chip always carries text, and amber and red also differ in lightness. Every text and background pair above passes 4.5:1 in both themes.</p>
+  </section>
+
+  <section class="doc-sec" id="f-space">
+    <h2>Spacing</h2>
+    <p class="lead">Spacing is on a 4 pt grid. Screen side padding is 16, card padding is 16 (14 on dense cards), the gap between cards is 10–12, the gap inside cards is 12, and fields are spaced 14–16 apart. Touch targets are at least 48 × 48 dp, as Material requires, which also clears Apple's 44 pt minimum.</p>
+    <div class="tbl-wrap"><table class="tbl" id="space-table">
+      <thead><tr><th>Token</th><th>Value</th><th>Scale</th><th>Typical use</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="doc-sec" id="f-shape">
+    <h2>Shape</h2>
+    <div class="demo" id="shape-demo"></div>
+  </section>
+
+  <section class="doc-sec" id="f-elev">
+    <h2>Elevation</h2>
+    <p class="lead">Elevation is used sparingly: cards sit flat with a 1 dp outline. Shadows are kept for things that float, like the FAB, menus, dialogs and the snackbar. In dark mode, surfaces get lighter as they rise (<code>surfaceContainer*</code>) instead of relying on shadows.</p>
+    <div class="demo" id="elev-demo"></div>
+  </section>
+
+  <section class="doc-sec" id="f-icons">
+    <h2>Icons</h2>
+    <p class="lead">Line icons on a 24 dp grid with a 1.8 stroke and round caps. In the app, use the <b>Material Symbols Outlined</b> equivalent named under each icon (weight 400, grade 0, optical size 24), which keeps both platforms consistent. Icons use <code>onSurfaceVariant</code> by default, or the status <code>on*</code> colour inside a status circle.</p>
+    <div class="icon-grid" id="icon-grid"></div>
+  </section>
+
+  <section class="doc-sec" id="f-format">
+    <h2>Dates &amp; numbers</h2>
+    <p class="lead">Dates and numbers follow the app language, not the device region (spec: Languages).</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>What</th><th>English</th><th>Türkçe</th></tr></thead>
+      <tbody>
+        <tr><td>Date (short)</td><td>14 Mar 2027</td><td>14 Mar 2027</td></tr>
+        <tr><td>Date (long)</td><td>14 March 2027</td><td>14 Mart 2027</td></tr>
+        <tr><td>Km</td><td>9,400 km</td><td>9.400 km</td></tr>
+        <tr><td>Days left</td><td>83 days · 1 day · Today</td><td>83 gün · 1 gün · Bugün</td></tr>
+        <tr><td>Overdue</td><td>5 days overdue</td><td>5 gün gecikti</td></tr>
+        <tr><td>Oil estimate</td><td>~3 weeks · 9,400 / 10,000 km</td><td>~3 hafta · 9.400 / 10.000 km</td></tr>
+        <tr><td>Time</td><td>10:00</td><td>10:00</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top: 12px">Use tabular figures (<code>fontFeatureSettings = "tnum"</code>) wherever numbers line up or change: km values, days left and dates.</p>
+  </section>
+</div>
+
+<!-- ============================ COMPONENTS PAGE ============================ -->
+<div class="page" id="page-components">
+
+  <section class="doc-sec" id="c-buttons">
+    <h2>Buttons</h2>
+    <p class="lead">Every button is pill-shaped. The default height is 40 dp and the large height is 48 dp; large buttons are used full-width at the end of forms and sheets. A screen or sheet has at most one Filled button, for its main action. The hover, focused and pressed states use M3 state layers at 8%, 10% and 10% of the content colour. Disabled buttons use <code>onSurface</code> at 12% for the container and 38% for the content.</p>
+    <div class="tbl-wrap"><table class="tbl" id="btn-matrix"><thead></thead><tbody></tbody></table></div>
+    <h3>Sizes, icons, full width</h3>
+    <div class="demo">
+      <div class="cell"><small>default · 40</small><button class="btn btn-filled sl">Save</button></div>
+      <div class="cell"><small>large · 48</small><button class="btn btn-filled btn-lg sl">Save car</button></div>
+      <div class="cell"><small>leading icon</small><button class="btn btn-outlined sl"><svg class="ic"><use href="#i-history"/></svg>View history</button></div>
+      <div class="cell"><small>text + icon</small><button class="btn btn-text sl"><svg class="ic"><use href="#i-plus"/></svg>Add km</button></div>
+      <div class="cell w-phone"><small>block · large · filled</small><button class="btn btn-filled btn-lg btn-block sl">Save car</button></div>
+      <div class="cell w-phone"><small>block · large · danger outlined</small><button class="btn btn-danger-outlined btn-lg btn-block sl"><svg class="ic"><use href="#i-trash"/></svg>Delete car</button></div>
+    </div>
+    <h3>When to use which</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Variant</th><th>Use for</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td>Filled</td><td>The one main action on a screen or sheet</td><td>Save, Save car, Update km (on the km card)</td></tr>
+        <tr><td>Tonal</td><td>Important but secondary actions</td><td>Edit car, Allow notifications (banner)</td></tr>
+        <tr><td>Outlined</td><td>A secondary action next to a filled one, or the action inside a card</td><td>Mark done (oil card), View history</td></tr>
+        <tr><td>Text</td><td>Low-emphasis actions in rows, dialogs and snackbars</td><td>Done, Paid, Cancel, Undo</td></tr>
+        <tr><td>Danger</td><td>Destructive actions, always confirmed by a dialog</td><td>Delete car, Delete record</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="doc-sec" id="c-iconbtn">
+    <h2>Icon buttons</h2>
+    <p class="lead">The touch target is 48 dp. Standard icon buttons sit in app bars; tonal and filled ones are 40 dp inside that 48 dp target. Each one needs a content description, such as “Settings”, “Back” or “Edit car”.</p>
+    <div class="demo">
+      <div class="cell"><small>standard</small><button class="icon-btn sl" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="cell"><small>hover</small><button class="icon-btn sl is-hover" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="cell"><small>focused</small><button class="icon-btn sl is-focus" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="cell"><small>pressed</small><button class="icon-btn sl is-pressed" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="cell"><small>disabled</small><button class="icon-btn sl" disabled aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="cell"><small>tonal</small><button class="icon-btn tonal sl" aria-label="Edit car"><svg class="ic ic-20"><use href="#i-edit"/></svg></button></div>
+      <div class="cell"><small>tonal disabled</small><button class="icon-btn tonal sl" disabled aria-label="Edit car"><svg class="ic ic-20"><use href="#i-edit"/></svg></button></div>
+      <div class="cell"><small>filled</small><button class="icon-btn filled sl" aria-label="Add"><svg class="ic ic-20"><use href="#i-plus"/></svg></button></div>
+      <div class="cell"><small>back</small><button class="icon-btn sl" aria-label="Back" style="color: var(--on-surface)"><svg class="ic"><use href="#i-arrowback"/></svg></button></div>
+      <div class="cell"><small>overflow</small><button class="icon-btn sl" aria-label="More options"><svg class="ic"><use href="#i-more"/></svg></button></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-fab">
+    <h2>FAB</h2>
+    <p class="lead">There is one FAB, “Add car”, on the car list only. It uses the extended style when there's room. If the list is long, it collapses to icon-only while the user scrolls down and expands again on scroll up.</p>
+    <div class="demo">
+      <div class="cell"><small>extended</small><button class="fab sl"><svg class="ic"><use href="#i-plus"/></svg>Add car</button></div>
+      <div class="cell"><small>pressed</small><button class="fab sl is-pressed"><svg class="ic"><use href="#i-plus"/></svg>Add car</button></div>
+      <div class="cell"><small>focused</small><button class="fab sl is-focus"><svg class="ic"><use href="#i-plus"/></svg>Add car</button></div>
+      <div class="cell"><small>collapsed</small><button class="fab icon-only sl" aria-label="Add car"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-chips">
+    <h2>Filter chips</h2>
+    <p class="lead">Used to filter History by type. It's single-select, and “All” is the default. The selected chip shows a check and uses <code>secondaryContainer</code>. The row scrolls sideways on narrow screens.</p>
+    <div class="demo col">
+      <div class="chip-row">
+        <button class="chip selected sl"><svg class="ic"><use href="#i-check"/></svg>All</button>
+        <button class="chip sl">Insurance</button>
+        <button class="chip sl">Kasko</button>
+        <button class="chip sl">Vehicle inspection</button>
+        <button class="chip sl">Oil change</button>
+        <button class="chip sl">MTV</button>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap">
+        <div class="cell"><small>unselected</small><button class="chip sl">Insurance</button></div>
+        <div class="cell"><small>hover</small><button class="chip sl is-hover">Insurance</button></div>
+        <div class="cell"><small>focused</small><button class="chip sl is-focus">Insurance</button></div>
+        <div class="cell"><small>selected</small><button class="chip selected sl"><svg class="ic"><use href="#i-check"/></svg>Insurance</button></div>
+        <div class="cell"><small>disabled (no kasko)</small><button class="chip sl" disabled>Kasko</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-seg">
+    <h2>Segmented button</h2>
+    <p class="lead">Used for small, mutually exclusive choices: the vehicle inspection interval and the language override.</p>
+    <div class="demo">
+      <div class="cell w-phone"><small>inspection interval</small>
+        <div class="seg block" role="group" aria-label="Inspection interval"><button aria-pressed="false">1 year</button><button aria-pressed="true"><svg class="ic"><use href="#i-check"/></svg>2 years</button></div>
+      </div>
+      <div class="cell w-phone"><small>language</small>
+        <div class="seg block" role="group" aria-label="Language"><button aria-pressed="true"><svg class="ic"><use href="#i-check"/></svg>Device</button><button aria-pressed="false">Türkçe</button><button aria-pressed="false">English</button></div>
+      </div>
+      <div class="cell w-phone"><small>disabled option</small>
+        <div class="seg block" role="group" aria-label="Interval"><button aria-pressed="true"><svg class="ic"><use href="#i-check"/></svg>1 year</button><button disabled>2 years</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-switch">
+    <h2>Switch</h2>
+    <p class="lead">Used for on/off settings: MTV tracking and “I have kasko”. Switching kasko on reveals its date field below.</p>
+    <div class="demo">
+      <div class="cell"><small>off</small><label class="switch"><input type="checkbox" aria-label="Off example"><span class="track"></span><span class="thumb"></span></label></div>
+      <div class="cell"><small>on</small><label class="switch"><input type="checkbox" checked aria-label="On example"><span class="track"></span><span class="thumb"></span></label></div>
+      <div class="cell"><small>disabled off</small><label class="switch"><input type="checkbox" disabled aria-label="Disabled off example"><span class="track"></span><span class="thumb"></span></label></div>
+      <div class="cell"><small>disabled on</small><label class="switch"><input type="checkbox" checked disabled aria-label="Disabled on example"><span class="track"></span><span class="thumb"></span></label></div>
+      <div class="cell w-phone"><small>in a row</small>
+        <div class="toggle-row" style="width: 100%"><div class="txt"><b>Track MTV</b><span>Two payments: 31 January and 31 July</span></div><label class="switch"><input type="checkbox" checked aria-label="Track MTV"><span class="track"></span><span class="thumb"></span></label></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-fields">
+    <h2>Text fields</h2>
+    <p class="lead">Fields are outlined, with the label above the box. That's simpler than M3's floating label and holds up better with long Turkish labels. A required field shows a red asterisk. Errors appear when the user leaves the field or taps Save, never while they're still typing. Km fields use the numeric keyboard and a “km” suffix; date fields open the platform date picker.</p>
+    <div class="grid-2">
+      <div class="field"><label for="f1">Plate <span class="req">*</span></label><div class="box"><input id="f1" placeholder="34 ABC 123"></div><span class="help">Empty · placeholder shows the format</span></div>
+      <div class="field is-focus"><label for="f2">Plate <span class="req">*</span></label><div class="box"><input id="f2" value="34 ABC 12"></div><span class="help">Focused · 2 dp primary border</span></div>
+      <div class="field"><label for="f3">Name or model <span class="req">*</span></label><div class="box"><input id="f3" value="Fiat Egea 2021"></div></div>
+      <div class="field is-error"><label for="f4">Plate <span class="req">*</span></label><div class="box"><input id="f4" value="34 AB"><span class="trail"><svg class="ic ic-20"><use href="#i-alert"/></svg></span></div><span class="help">Enter a plate like 34 ABC 123</span></div>
+      <div class="field"><label for="f5">Current km <span class="req">*</span></label><div class="box"><input id="f5" inputmode="numeric" value="93,400"><span class="suffix">km</span></div><span class="help">Suffix + helper text</span></div>
+      <div class="field is-error"><label for="f6">Current km</label><div class="box"><input id="f6" inputmode="numeric" value="92,000"><span class="suffix">km</span></div><span class="help">Can't be lower than your last entry (93,400 km)</span></div>
+      <div class="field"><label for="f7">Insurance end date <span class="req">*</span></label><div class="box"><input id="f7" type="date" value="2027-03-14"></div></div>
+      <div class="field is-disabled"><label for="f8">Kasko end date</label><div class="box"><input id="f8" placeholder="Turn on kasko first" disabled></div><span class="help">Disabled · 38% opacity</span></div>
+      <div class="field is-readonly"><label for="f9">Last km entry</label><div class="box"><input id="f9" value="93,400 km · 18 Dec 2026" readonly></div><span class="help">Read-only</span></div>
+      <div class="field"><label for="f10">Note (optional)</label><div class="box area"><textarea id="f10" rows="3" placeholder="Garage, oil brand, cost…"></textarea></div></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-status">
+    <h2>Status chip</h2>
+    <p class="lead">This chip is not interactive; it's the one place where status colour appears. It always carries text and uses tabular figures.</p>
+    <div class="demo">
+      <div class="cell"><small>ok</small><span class="status ok">83 days</span></div>
+      <div class="cell"><small>due soon</small><span class="status soon">12 days</span></div>
+      <div class="cell"><small>due soon · 1</small><span class="status soon">Tomorrow</span></div>
+      <div class="cell"><small>due soon · 0</small><span class="status soon">Today</span></div>
+      <div class="cell"><small>overdue</small><span class="status over">5 days overdue</span></div>
+      <div class="cell"><small>overdue · km</small><span class="status over">Km limit reached</span></div>
+      <div class="cell"><small>done (history)</small><span class="status done"><svg class="ic"><use href="#i-check"/></svg>Paid</span></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-plate">
+    <h2>Plate tag</h2>
+    <p class="lead">A Roboto Mono plate in a 1.5 dp outline. It normalises the input to upper case with single spaces, like “34ABC123” → “34 ABC 123”, using the Turkish locale.</p>
+    <div class="demo">
+      <div class="cell"><small>default</small><span class="plate">34 ABC 123</span></div>
+      <div class="cell"><small>short</small><span class="plate">35 RTY 77</span></div>
+      <div class="cell"><small>large</small><span class="plate lg">06 KLM 482</span></div>
+      <div class="cell"><small>in app bar</small><span class="t-plate-l">34 ABC 123</span></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-progress">
+    <h2>Progress</h2>
+    <p class="lead">Only the oil card uses this: km driven since the last change, divided by the interval. It switches to amber at 90%, where the km alert fires, and to red at 100%.</p>
+    <div class="demo col">
+      <div class="cell w-phone"><small>45% · 4,500 / 10,000 km</small><div class="progress" style="width: 100%"><span style="width: 45%"></span></div></div>
+      <div class="cell w-phone"><small>94% · 9,400 / 10,000 km · due soon</small><div class="progress soon" style="width: 100%"><span style="width: 94%"></span></div></div>
+      <div class="cell w-phone"><small>100% · 10,250 / 10,000 km · overdue</small><div class="progress over" style="width: 100%"><span style="width: 100%"></span></div></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-carcard">
+    <h2>Car card</h2>
+    <p class="lead">One card per car on the car list. It shows the plate, the name and the most urgent item with its status, and the whole card is tappable. A km nudge line appears when the last km entry is more than 14 days old.</p>
+    <div class="grid-2" id="car-card-demos"></div>
+  </section>
+
+  <section class="doc-sec" id="c-items">
+    <h2>Tracked item rows</h2>
+    <p class="lead">Rows in the car detail list. The trailing action is “Done”, or “Paid” for MTV. Rows are sorted by urgency, and an overdue or due-soon row shows its status chip in place of the plain date text.</p>
+    <div class="grid-2" id="item-demos"></div>
+  </section>
+
+  <section class="doc-sec" id="c-oil">
+    <h2>Oil card</h2>
+    <p class="lead">Oil gets its own card because it's driven by km as well as by date. It shows the km estimate, km progress, the status, and Mark done.</p>
+    <div class="grid-2" id="oil-demos"></div>
+  </section>
+
+  <section class="doc-sec" id="c-km">
+    <h2>Km card</h2>
+    <p class="lead">The km card sits at the top of car detail and holds the main “Update km” action. Once the last entry is more than 14 days old, it turns into a nudge.</p>
+    <div class="grid-2">
+      <div class="cell"><small>fresh</small>
+        <div class="card tonal km-card w-phone"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="t-overline">Current km</span><span class="km-val val">93,400 km</span><span class="t-body-s">Updated 3 days ago</span></div><button class="btn btn-filled sl">Update km</button></div>
+      </div>
+      <div class="cell"><small>stale · more than 14 days</small>
+        <div class="card km-card w-phone" style="background: var(--status-soon-container); border-color: transparent; color: var(--status-soon-on)"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="t-overline">Current km</span><span class="val">93,400 km</span><span class="t-body-s">Last updated 20 days ago. What's your km now?</span></div><button class="btn btn-filled sl">Update km</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-history">
+    <h2>History item</h2>
+    <p class="lead">History is shown newest first and grouped by month. Tapping a record opens an edit sheet that also has Delete.</p>
+    <div class="card w-phone" id="hist-demo"></div>
+  </section>
+
+  <section class="doc-sec" id="c-settings">
+    <h2>Settings row</h2>
+    <div class="card w-phone">
+      <button class="set-row sl"><svg class="ic"><use href="#i-globe"/></svg><span class="txt"><b>Language</b><span>Device (English)</span></span><svg class="ic ic-20"><use href="#i-chev"/></svg></button>
+      <button class="set-row sl"><svg class="ic"><use href="#i-clock"/></svg><span class="txt"><b>Notification time</b><span>Reminders fire at this time</span></span><span class="val">10:00</span></button>
+      <div class="set-row"><svg class="ic"><use href="#i-bell"/></svg><span class="txt"><b>Notifications</b><span>Off: tap to open system settings</span></span><span class="status over">Off</span></div>
+      <button class="set-row sl"><svg class="ic"><use href="#i-info"/></svg><span class="txt"><b>About</b><span>Version 1.0.0</span></span><svg class="ic ic-20"><use href="#i-chev"/></svg></button>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-empty">
+    <h2>Empty states</h2>
+    <div class="grid-2">
+      <div class="card"><div class="empty"><div class="art"><svg class="ic"><use href="#i-car"/></svg></div><h3>Add your first car</h3><p>Track insurance, kasko, vehicle inspection, oil change and MTV in one place. Everything stays on this phone.</p><button class="btn btn-filled btn-lg sl"><svg class="ic"><use href="#i-plus"/></svg>Add car</button></div></div>
+      <div class="card"><div class="empty"><div class="art" style="background: var(--surface-container-high); color: var(--on-surface-variant)"><svg class="ic"><use href="#i-history"/></svg></div><h3>No history yet</h3><p>Every time you mark something done, it's saved here with its date, km and note.</p></div></div>
+      <div class="card"><div class="empty"><div class="art" style="background: var(--surface-container-high); color: var(--on-surface-variant)"><svg class="ic"><use href="#i-receipt"/></svg></div><h3>No MTV records</h3><p>Nothing matches this filter.</p><button class="btn btn-text sl">Show all</button></div></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-appbar">
+    <h2>Top app bars</h2>
+    <p class="lead">There are three variants. The app bars are drawn with Compose; on iOS they are not native navigation bars, but iOS still gets the swipe-back gesture.</p>
+    <div class="demo col white">
+      <div class="cell w-phone"><small>large title · car list</small><div class="appbar-large" style="width: 100%"><h2>My cars</h2><button class="icon-btn sl" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div></div>
+      <div class="cell w-phone"><small>small · back + subtitle + actions · car detail</small><div class="appbar" style="width: 100%"><button class="icon-btn sl" aria-label="Back" style="color: var(--on-surface)"><svg class="ic"><use href="#i-arrowback"/></svg></button><div class="ttl"><b class="mono">34 ABC 123</b><span>Fiat Egea 2021</span></div><button class="icon-btn sl" aria-label="History"><svg class="ic"><use href="#i-history"/></svg></button><button class="icon-btn sl" aria-label="Edit car"><svg class="ic"><use href="#i-edit"/></svg></button></div></div>
+      <div class="cell w-phone"><small>form · close + title + save</small><div class="appbar" style="width: 100%"><button class="icon-btn sl" aria-label="Close" style="color: var(--on-surface)"><svg class="ic"><use href="#i-close"/></svg></button><div class="ttl"><b>Add car</b></div><button class="btn btn-text sl" style="margin-right: 4px">Save</button></div></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-banner">
+    <h2>Banners</h2>
+    <p class="lead">Banners are inline, dismissible messages at the top of a screen's content. Use them for situations that last, not for one-off confirmations; those go in a snackbar.</p>
+    <div class="grid-2">
+      <div class="cell"><small>info · notifications off</small><div class="banner w-phone"><svg class="ic"><use href="#i-bell"/></svg><div class="body"><span><b>Reminders are off.</b> Turn on notifications so you hear about due dates 14, 7 and 3 days ahead.</span><div class="acts"><button class="btn btn-text sl">Not now</button><button class="btn btn-tonal sl">Turn on</button></div></div></div></div>
+      <div class="cell"><small>warning · km nudge</small><div class="banner soon w-phone"><svg class="ic"><use href="#i-gauge"/></svg><div class="body"><span><b>What's your km now?</b> Last update was 20 days ago, so the oil estimate may be off.</span><div class="acts"><button class="btn btn-text sl" style="color: inherit">Update km</button></div></div></div></div>
+      <div class="cell"><small>error · overdue summary</small><div class="banner over w-phone"><svg class="ic"><use href="#i-alert"/></svg><div class="body"><span><b>2 items are overdue.</b> Vehicle inspection was due 5 days ago.</span></div></div></div>
+      <div class="cell"><small>info box (in sheets)</small><div class="info w-phone"><svg class="ic"><use href="#i-info"/></svg><span>Next oil change at <b>103,400 km</b> or by <b>21 Dec 2027</b>, whichever comes first.</span></div></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-sheet">
+    <h2>Bottom sheets</h2>
+    <p class="lead">Modal bottom sheets are used for quick edits that don't need their own screen: Mark done, Km update and Edit record. A sheet has a drag handle, a title row, its fields, and actions aligned to the end. It closes on swipe down, a tap on the scrim, or Cancel. Try them in the prototype.</p>
+    <div class="grid-2">
+      <div class="cell"><small>km update</small>
+        <div class="mini-screen" style="height: 440px"><div class="scrim" style="animation: none"></div>
+          <div class="sheet" style="animation: none">
+            <div class="handle"><span></span></div>
+            <div class="s-head"><span class="item-ic lg ok" style="background: var(--secondary-container); color: var(--primary)"><svg class="ic"><use href="#i-gauge"/></svg></span><div><h3>Update km</h3><p>34 ABC 123 · Fiat Egea 2021</p></div></div>
+            <div class="field"><label for="sk1">Current km</label><div class="box"><input id="sk1" inputmode="numeric" value="94,050"><span class="suffix">km</span></div><span class="help">Last entry: 93,400 km on 18 Dec 2026</span></div>
+            <div class="s-acts" style="padding-bottom: 20px"><button class="btn btn-text sl">Cancel</button><button class="btn btn-filled sl">Save</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="cell"><small>km update · error</small>
+        <div class="mini-screen" style="height: 440px"><div class="scrim" style="animation: none"></div>
+          <div class="sheet" style="animation: none">
+            <div class="handle"><span></span></div>
+            <div class="s-head"><span class="item-ic lg ok" style="background: var(--secondary-container); color: var(--primary)"><svg class="ic"><use href="#i-gauge"/></svg></span><div><h3>Update km</h3><p>34 ABC 123 · Fiat Egea 2021</p></div></div>
+            <div class="field is-error"><label for="sk2">Current km</label><div class="box"><input id="sk2" inputmode="numeric" value="92,000"><span class="suffix">km</span></div><span class="help">Can't be lower than your last entry (93,400 km)</span></div>
+            <div class="s-acts" style="padding-bottom: 20px"><button class="btn btn-text sl">Cancel</button><button class="btn btn-filled sl" disabled>Save</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-dialog">
+    <h2>Dialogs</h2>
+    <p class="lead">Dialogs are only for destructive confirmations and the notification rationale. The OS permission prompt itself is system UI; it's shown here so you can see the full flow.</p>
+    <div class="grid-2">
+      <div class="cell"><small>destructive confirm</small><div class="mini-screen" style="height: 340px"><div class="scrim" style="animation: none"></div><div class="dialog-wrap"><div class="dialog static">
+        <svg class="ic d-ic danger"><use href="#i-trash"/></svg><h3>Delete this car?</h3><p>34 ABC 123 and all its history will be removed from this phone. This can't be undone.</p><div class="d-acts"><button class="btn btn-text sl">Cancel</button><button class="btn btn-danger-text sl">Delete</button></div></div></div></div></div>
+      <div class="cell"><small>notification rationale (before OS prompt)</small><div class="mini-screen" style="height: 340px"><div class="scrim" style="animation: none"></div><div class="dialog-wrap"><div class="dialog static">
+        <svg class="ic d-ic"><use href="#i-bell"/></svg><h3>Get reminders?</h3><p>We'll remind you 14, 7 and 3 days before each due date, at 10:00. Nothing leaves your phone.</p><div class="d-acts"><button class="btn btn-text sl">Not now</button><button class="btn btn-text sl">Continue</button></div></div></div></div></div>
+      <div class="cell"><small>iOS system prompt</small><div class="mini-screen" style="height: 280px; background: #888"><div class="dialog-wrap"><div class="ios-alert" style="animation: none"><div class="a-body"><b>“Car Reminder” Would Like to Send You Notifications</b><span>Notifications may include alerts, sounds and icon badges.</span></div><div class="a-acts"><button>Don't Allow</button><button>Allow</button></div></div></div></div></div>
+      <div class="cell"><small>Android 13+ system prompt</small><div class="mini-screen" style="height: 280px; background: #777"><div class="dialog-wrap"><div class="dialog static" style="background: #ECEEF2; color: #1B1F24"><svg class="ic d-ic" style="color: #0B57D0"><use href="#i-bell"/></svg><p style="color: #1B1F24; text-align: center; font-size: 16px; line-height: 24px">Allow <b>Car Reminder</b> to send you notifications?</p><div style="display: flex; flex-direction: column; gap: 8px"><button class="btn btn-filled btn-block sl" style="background: #0B57D0; color: #fff">Allow</button><button class="btn btn-outlined btn-block sl" style="color: #0B57D0; border-color: #8A919C">Don't allow</button></div></div></div></div></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-snack">
+    <h2>Snackbar</h2>
+    <p class="lead">A snackbar confirms an action the user just took. It appears above the FAB or the gesture bar, stays for 4 seconds, and carries at most one action.</p>
+    <div class="demo col">
+      <div class="snackbar w-phone"><span>Insurance marked done. Next due 14 Mar 2028</span><button class="btn btn-text sl">Undo</button></div>
+      <div class="snackbar w-phone"><span>Car added</span></div>
+      <div class="snackbar w-phone"><span>Record deleted</span><button class="btn btn-text sl">Undo</button></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-menu">
+    <h2>Menu</h2>
+    <div class="demo">
+      <div class="menu"><button class="sl"><svg class="ic"><use href="#i-edit"/></svg>Edit record</button><button class="sl danger"><svg class="ic"><use href="#i-trash"/></svg>Delete record</button></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-notif">
+    <h2>Notifications</h2>
+    <p class="lead">These are the local notifications, which fire at 10:00 local time. One notification is sent per item for each of the 14, 7 and 3-day reminders. The oil km alert at 90% and the 14-day km prompt each get their own notification.</p>
+    <div class="grid-2">
+      <div class="cell"><small>iOS · reminder</small><div class="notif-ios"><span class="app"><svg class="ic"><use href="#i-car"/></svg></span><div class="c"><div class="h"><b>Insurance due in 7 days</b><span>10:00</span></div><span>34 ABC 123 · Fiat Egea ends on 14 Mar 2027.</span></div></div></div>
+      <div class="cell"><small>Android · reminder</small><div class="notif-android"><div class="h"><i><svg class="ic"><use href="#i-car"/></svg></i>Car Reminder · 10:00</div><b>Insurance due in 7 days</b><p>34 ABC 123 · Fiat Egea ends on 14 Mar 2027.</p><div class="acts"><span>Mark done</span><span>Open</span></div></div></div>
+      <div class="cell"><small>iOS · oil km alert</small><div class="notif-ios"><span class="app"><svg class="ic"><use href="#i-car"/></svg></span><div class="c"><div class="h"><b>Oil change soon</b><span>10:00</span></div><span>34 ABC 123 is at 9,000 / 10,000 km since its last oil change.</span></div></div></div>
+      <div class="cell"><small>Android · km prompt</small><div class="notif-android"><div class="h"><i><svg class="ic"><use href="#i-car"/></svg></i>Car Reminder · 10:00</div><b>What's your km now?</b><p>A quick update keeps the oil change estimate right.</p><div class="acts"><span>Update km</span></div></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ PROTOTYPE PAGE ============================ -->
+<div class="page" id="page-prototype">
+  <section class="doc-sec" style="border-bottom: 0">
+    <h2>Interactive prototype</h2>
+    <p class="lead">Everything is clickable. Add a car, open it, mark items done, update the km, filter and edit history, edit or delete a car, and change settings. Due dates, statuses and the oil estimate are calculated with the spec's rules, using a simulated “today” of <b>21 Dec 2026</b>. The data lives in memory only, so reloading or choosing a scenario resets it.</p>
+    <div class="proto">
+      <div class="phone"><div class="screen" id="screen"></div></div>
+      <div class="proto-panel">
+        <div class="panel-card">
+          <h3>Platform</h3>
+          <div class="seg block" role="group" aria-label="Platform">
+            <button type="button" data-platform="ios" aria-pressed="true">iOS</button>
+            <button type="button" data-platform="android" aria-pressed="false">Android</button>
+          </div>
+          <p class="note">Changes the status bar, camera cutout, home or gesture bar, and the system permission prompt. The app UI stays the same.</p>
+        </div>
+        <div class="panel-card" id="p-scen">
+          <h3>Scenarios</h3>
+          <p class="note">Load a ready-made set of data to see a specific state.</p>
+          <div class="jump-grid" id="scenarios"></div>
+        </div>
+        <div class="panel-card" id="p-jump">
+          <h3>Jump to a state</h3>
+          <p class="note">Opens a screen or overlay directly, using the current data.</p>
+          <div class="jump-grid" id="jumps"></div>
+        </div>
+        <div class="panel-card">
+          <h3>Current state</h3>
+          <div class="proto-state" id="proto-state">-</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+</div>
+
+<script src="ui.js"></script>
+<script src="docs.js"></script>
+<script src="prototype.js"></script>
+</body>
+</html>

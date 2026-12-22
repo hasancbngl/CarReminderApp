@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Reminder Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;600&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --page: #E6E3DD; --ink: #1C1B19; --muted: #5E5A53; --line: #CFCAC1; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; }
+
+  /* ---------- Page chrome ---------- */
+  .top { position: sticky; top: 0; z-index: 10; background: rgba(230, 227, 221, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top-inner { max-width: 1400px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; justify-content: space-between; }
+  .top h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .top nav { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+  .top nav a:hover { color: var(--ink); }
+  .seg { display: inline-flex; background: #D6D2CA; border-radius: 12px; padding: 3px; }
+  .seg button { border: 0; background: transparent; font: 600 14px Inter, sans-serif; padding: 8px 16px; border-radius: 9px; color: var(--muted); min-height: 36px; }
+  .seg button[aria-pressed="true"] { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 24px 80px; }
+  .intro { max-width: 760px; font-size: 15px; line-height: 1.6; color: var(--muted); margin: 8px 0 32px; }
+  section.dir { padding: 40px 0 56px; border-top: 1px solid var(--line); }
+  section.dir h2 { margin: 0 0 6px; font-size: 34px; letter-spacing: -0.8px; }
+  section.dir .why { margin: 0 0 16px; max-width: 760px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .tokens { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .tok { display: inline-flex; align-items: center; gap: 8px; font: 500 12px 'Roboto Mono', monospace; background: #F3F1ED; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 4px; }
+  .tok i { width: 18px; height: 18px; border-radius: 9px; border: 1px solid rgba(0,0,0,0.15); display: inline-block; }
+  .tok.font { padding-left: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 48px; }
+  figure { margin: 0; scroll-margin-top: 90px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  figcaption { font-size: 14px; font-weight: 600; color: var(--muted); }
+
+  /* ---------- Phone frame ---------- */
+  .phone { width: 410px; height: 864px; padding: 10px; border-radius: 56px; background: #111214; box-shadow: 0 24px 60px rgba(30, 25, 15, 0.25); flex-shrink: 0; }
+  .screen { width: 390px; height: 844px; border-radius: 46px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  @media (max-width: 460px) {
+    main { padding: 16px 16px 64px; }
+    .top-inner { padding: 12px 16px; }
+    .phone { zoom: 0.82; }
+    .row { justify-content: center; }
+  }
+
+  /* ---------- Platform chrome (filled in by script) ---------- */
+  .sbar { flex-shrink: 0; }
+  .sbar .p-ios { height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 38px; font: 600 16px -apple-system, 'SF Pro Text', system-ui, sans-serif; }
+  .sbar .p-android { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font: 500 14px Roboto, system-ui, sans-serif; }
+  .sbar .icons { display: flex; gap: 6px; align-items: center; }
+  .hbar { flex-shrink: 0; }
+  .hbar.abs { position: absolute; left: 0; right: 0; bottom: 0; }
+  .hbar .p-ios { height: 34px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+  .hbar .p-ios span { width: 134px; height: 5px; border-radius: 3px; background: currentColor; }
+  .hbar .p-android { height: 24px; display: flex; align-items: center; justify-content: center; }
+  .hbar .p-android span { width: 108px; height: 4px; border-radius: 2px; background: currentColor; }
+  body.ios .p-android, body.android .p-ios { display: none !important; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; border-radius: 17px; background: #000; z-index: 5; }
+  body.android .island { width: 12px; height: 12px; top: 12px; border-radius: 6px; }
+  .fab { bottom: 40px; }
+  body.ios .fab { bottom: 50px; }
+  .sheet-actions { padding-bottom: 32px; }
+  body.ios .sheet-actions { padding-bottom: 42px; }
+
+  /* ---------- Icons ---------- */
+  .ic { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ---------- Placeholders as pre-filled defaults ---------- */
+  .ph-a::placeholder { color: #1B1F24; opacity: 1; }
+  .ph-a-note::placeholder { color: #6A7280; opacity: 1; }
+  .ph-b::placeholder { color: #ECEEF1; opacity: 1; }
+  .ph-b-note::placeholder { color: #8A9099; opacity: 1; }
+  .ph-c::placeholder { color: #1F1B16; opacity: 1; }
+  .ph-c-note::placeholder { color: #7A7064; opacity: 1; }
+  input:focus, textarea:focus { outline: none; }
+</style>
+</head>
+<body class="ios">
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></symbol>
+  <symbol id="i-shieldplus" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 9v6M9 12h6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M9 3h6v3H9z"/><path d="M7 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-1"/><path d="M9 14l2 2 4-4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-arrowback" viewBox="0 0 24 24"><path d="M20 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-inner">
+    <h1>Car Reminder · Design directions v1</h1>
+    <nav aria-label="Directions"><a href="#dir-a">A · Calm Utility</a><a href="#dir-b">B · Instrument Cluster</a><a href="#dir-c">C · Plate &amp; Timeline</a></nav>
+    <div class="seg" role="group" aria-label="Platform">
+      <button type="button" data-platform="ios" aria-pressed="true">iOS</button>
+      <button type="button" data-platform="android" aria-pressed="false">Android</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="intro">Three visual directions, each shown on the same three screens: car list, car detail and the mark-done sheet. The data comes from the spec (34 ABC 123 · Fiat Egea 2021), with today set to 21 Dec 2026. The toggle at the top switches the status bar, camera cutout and home or gesture bar between iOS and Android; the UI inside stays shared, as it will be in Compose Multiplatform. Click the Fiat card, then “Mark done”, to jump between screens.</p>
+
+  <!-- ===================================================== A ===================================================== -->
+  <section class="dir" id="dir-a">
+    <h2>A · Calm Utility</h2>
+    <p class="why">Plain Material 3: light surfaces, white cards and soft status chips. Familiar on both platforms and the cheapest to build, because it is close to stock M3 components.</p>
+    <div class="tokens">
+      <span class="tok"><i style="background:#F6F7F9"></i>#F6F7F9 surface</span>
+      <span class="tok"><i style="background:#0B57D0"></i>#0B57D0 primary</span>
+      <span class="tok"><i style="background:#E8EBF0"></i>#E8EBF0 OK</span>
+      <span class="tok"><i style="background:#FFE7C2"></i>#FFE7C2 due soon</span>
+      <span class="tok"><i style="background:#FFDAD6"></i>#FFDAD6 overdue</span>
+      <span class="tok font">Roboto · Roboto Mono</span>
+    </div>
+    <div class="row">
+
+      <!-- A1 Car list -->
+      <figure id="a1">
+        <div class="phone"><div class="screen" style="background: #F6F7F9; color: #1B1F24; font-family: Roboto, system-ui, sans-serif">
+          <div class="island"></div>
+          <div class="sbar"></div>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 16px 0">
+            <div style="display: flex; align-items: center; justify-content: space-between; height: 56px">
+              <h3 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.2px">My cars</h3>
+              <button aria-label="Settings" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: #434A55; display: flex; align-items: center; justify-content: center"><svg class="ic" width="24" height="24"><use href="#i-gear"/></svg></button>
+            </div>
+            <p style="margin: 0 0 16px; font-size: 14px; color: #5A6270">3 cars · 1 overdue · 1 due soon</p>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+
+              <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <span style="font: 600 14px 'Roboto Mono', monospace; border: 1.5px solid #1B1F24; border-radius: 6px; padding: 3px 8px">06 KLM 482</span>
+                  <span style="font-size: 16px; font-weight: 500">Renault Clio 2019</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid #EEF0F3">
+                  <span style="width: 36px; height: 36px; border-radius: 18px; background: #FFDAD6; color: #93000A; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg class="ic" width="20" height="20"><use href="#i-clip"/></svg></span>
+                  <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Vehicle inspection</span><span style="font-size: 13px; color: #5A6270">Was due 16 Dec 2026</span></span>
+                  <span style="background: #FFDAD6; color: #93000A; font-size: 13px; font-weight: 500; border-radius: 8px; padding: 6px 10px">5 days overdue</span>
+                </div>
+              </div>
+
+              <a href="#a2" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span style="font: 600 14px 'Roboto Mono', monospace; border: 1.5px solid #1B1F24; border-radius: 6px; padding: 3px 8px">34 ABC 123</span>
+                  <span style="font-size: 16px; font-weight: 500">Fiat Egea 2021</span>
+                </span>
+                <span style="display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid #EEF0F3">
+                  <span style="width: 36px; height: 36px; border-radius: 18px; background: #FFE7C2; color: #7A4100; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg class="ic" width="20" height="20"><use href="#i-drop"/></svg></span>
+                  <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Oil change</span><span style="font-size: 13px; color: #5A6270">~2 Jan · 9,400 / 10,000 km</span></span>
+                  <span style="background: #FFE7C2; color: #7A4100; font-size: 13px; font-weight: 500; border-radius: 8px; padding: 6px 10px">12 days</span>
+                </span>
+              </a>
+
+              <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <span style="font: 600 14px 'Roboto Mono', monospace; border: 1.5px solid #1B1F24; border-radius: 6px; padding: 3px 8px">35 RTY 77</span>
+                  <span style="font-size: 16px; font-weight: 500">Toyota Corolla 2023</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid #EEF0F3">
+                  <span style="width: 36px; height: 36px; border-radius: 18px; background: #E8EBF0; color: #3E4652; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg class="ic" width="20" height="20"><use href="#i-shield"/></svg></span>
+                  <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Insurance</span><span style="font-size: 13px; color: #5A6270">Ends 23 Feb 2027</span></span>
+                  <span style="background: #E8EBF0; color: #3E4652; font-size: 13px; font-weight: 500; border-radius: 8px; padding: 6px 10px">64 days</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <button class="fab" style="position: absolute; right: 16px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: #D3E3FD; color: #0B3D78; font: 500 16px Roboto, system-ui, sans-serif; display: flex; align-items: center; gap: 10px; box-shadow: 0 3px 8px rgba(20, 30, 50, 0.18)"><svg class="ic" width="22" height="22" style="stroke-width: 2"><use href="#i-plus"/></svg>Add car</button>
+          <div class="hbar"></div>
+        </div></div>
+        <figcaption>A1 · Car list</figcaption>
+      </figure>
+
+      <!-- A2 Car detail -->
+      <figure id="a2">
+        <div class="phone"><div class="screen" style="background: #F6F7F9; color: #1B1F24; font-family: Roboto, system-ui, sans-serif">
+          <div class="island"></div>
+          <div class="sbar"></div>
+          <div style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 4px">
+            <a href="#a1" aria-label="Back" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg class="ic" width="24" height="24" style="stroke-width: 2"><use href="#i-arrowback"/></svg></a>
+            <div style="flex: 1; display: flex; flex-direction: column">
+              <h3 style="margin: 0; font: 500 20px 'Roboto Mono', monospace">34 ABC 123</h3>
+              <span style="font-size: 13px; color: #5A6270">Fiat Egea 2021</span>
+            </div>
+            <button aria-label="History" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: #434A55; display: flex; align-items: center; justify-content: center"><svg class="ic" width="22" height="22"><use href="#i-history"/></svg></button>
+            <button aria-label="Edit car" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; color: #434A55; display: flex; align-items: center; justify-content: center"><svg class="ic" width="22" height="22"><use href="#i-edit"/></svg></button>
+          </div>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 0">
+
+            <div style="background: #E9EEF6; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 12px; color: #4A5260; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 500">Current km</span>
+                <span style="font-size: 24px; font-weight: 500">93,400 km</span>
+                <span style="font-size: 13px; color: #4A5260">Updated 3 days ago</span>
+              </div>
+              <button style="height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: #0B57D0; color: #FFFFFF; font: 500 14px Roboto, system-ui, sans-serif">Update km</button>
+            </div>
+
+            <div style="background: #FFFFFF; border: 1px solid #F2D7A6; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 36px; height: 36px; border-radius: 18px; background: #FFE7C2; color: #7A4100; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg class="ic" width="20" height="20"><use href="#i-drop"/></svg></span>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 500">Oil change</span><span style="font-size: 13px; color: #5A6270">~2 weeks · around 2 Jan 2027</span></span>
+                <span style="background: #FFE7C2; color: #7A4100; font-size: 13px; font-weight: 500; border-radius: 8px; padding: 6px 10px">12 days</span>
+              </div>
+              <div style="height: 8px; border-radius: 4px; background: #F1E6D4; overflow: hidden"><div style="width: 94%; height: 8px; border-radius: 4px; background: #C77A12"></div></div>
+              <div style="display: flex; align-items: center; justify-content: space-between">
+                <span style="font-size: 13px; color: #5A6270">9,400 / 10,000 km since last change</span>
+                <a href="#a3" style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #C4C9D2; color: #0B57D0; font-size: 14px; font-weight: 500; display: flex; align-items: center">Mark done</a>
+              </div>
+            </div>
+
+            <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; display: flex; flex-direction: column">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px">
+                <span style="width: 36px; height: 36px; border-radius: 18px; background: #E8EBF0; color: #3E4652; display: flex; align-items: center; justify-content: center"><svg class="ic" width="20" height="20"><use href="#i-receipt"/></svg></span>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">MTV (January)</span><span style="font-size: 13px; color: #5A6270">31 Jan 2027 · 41 days</span></span>
+                <button style="height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: transparent; color: #0B57D0; font: 500 14px Roboto, system-ui, sans-serif">Paid</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-top: 1px solid #EEF0F3">
+                <span style="width: 36px; height: 36px; border-radius: 18px; background: #E8EBF0; color: #3E4652; display: flex; align-items: center; justify-content: center"><svg class="ic" width="20" height="20"><use href="#i-shield"/></svg></span>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Insurance</span><span style="font-size: 13px; color: #5A6270">14 Mar 2027 · 83 days</span></span>
+                <button style="height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: transparent; color: #0B57D0; font: 500 14px Roboto, system-ui, sans-serif">Done</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-top: 1px solid #EEF0F3">
+                <span style="width: 36px; height: 36px; border-radius: 18px; background: #E8EBF0; color: #3E4652; display: flex; align-items: center; justify-content: center"><svg class="ic" width="20" height="20"><use href="#i-shieldplus"/></svg></span>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Kasko</span><span style="font-size: 13px; color: #5A6270">2 May 2027 · 132 days</span></span>
+                <button style="height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: transparent; color: #0B57D0; font: 500 14px Roboto, system-ui, sans-serif">Done</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-top: 1px solid #EEF0F3">
+                <span style="width: 36px; height: 36px; border-radius: 18px; background: #E8EBF0; color: #3E4652; display: flex; align-items: center; justify-content: center"><svg class="ic" width="20" height="20"><use href="#i-clip"/></svg></span>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">Vehicle inspection</span><span style="font-size: 13px; color: #5A6270">20 Aug 2027 · 242 days</span></span>
+                <button style="height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: transparent; color: #0B57D0; font: 500 14px Roboto, system-ui, sans-serif">Done</button>
+              </div>
+            </div>
+
+            <button style="height: 48px; border: 1px solid #C4C9D2; border-radius: 24px; background: transparent; color: #0B57D0; font: 500 14px Roboto, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="ic" width="18" height="18"><use href="#i-history"/></svg>View history</button>
+          </div>
+          <div class="hbar"></div>
+        </div></div>
+        <figcaption>A2 · Car detail</figcaption>
+      </figure>
+
+      <!-- A3 Mark done -->
+      <figure id="a3">
+        <div class="phone"><div class="screen" style="background: #F6F7F9; color: #1B1F24; font-family: Roboto, system-ui, sans-serif">
+          <div class="island"></div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 60px 16px 0">
+            <div style="height: 48px; display: flex; align-items: center; font: 500 20px 'Roboto Mono', monospace">34 ABC 123</div>
+            <div style="height: 90px; border-radius: 16px; background: #E9EEF6"></div>
+            <div style="height: 130px; border-radius: 16px; background: #FFFFFF; border: 1px solid #F2D7A6"></div>
+            <div style="height: 240px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E3E6EB"></div>
+          </div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(15, 20, 30, 0.38)"></div>
+          <div class="sbar" style="position: relative; color: #FFFFFF"></div>
+          <div role="dialog" aria-label="Mark oil change done" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 0 20px; display: flex; flex-direction: column; gap: 16px">
+            <div style="height: 22px; display: flex; align-items: flex-end; justify-content: center"><span style="width: 32px; height: 4px; border-radius: 2px; background: #C4C9D2"></span></div>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="width: 40px; height: 40px; border-radius: 20px; background: #FFE7C2; color: #7A4100; display: flex; align-items: center; justify-content: center"><svg class="ic" width="22" height="22"><use href="#i-drop"/></svg></span>
+              <div style="display: flex; flex-direction: column">
+                <h3 style="margin: 0; font-size: 22px; font-weight: 500">Mark oil change done</h3>
+                <span style="font-size: 13px; color: #5A6270">34 ABC 123 · Fiat Egea 2021</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="a-date" style="font-size: 13px; font-weight: 500; color: #434A55">Done date</label>
+              <div style="position: relative">
+                <input id="a-date" class="ph-a" placeholder="21 Dec 2026" style="width: 100%; height: 52px; border: 1px solid #8A919C; border-radius: 8px; padding: 0 44px 0 14px; font: 400 16px Roboto, system-ui, sans-serif; background: #FFFFFF; color: #1B1F24">
+                <svg class="ic" width="20" height="20" style="position: absolute; right: 14px; top: 16px; color: #434A55"><use href="#i-cal"/></svg>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="a-km" style="font-size: 13px; font-weight: 500; color: #434A55">Km at oil change</label>
+              <div style="position: relative">
+                <input id="a-km" class="ph-a" inputmode="numeric" placeholder="93,400" style="width: 100%; height: 52px; border: 2px solid #0B57D0; border-radius: 8px; padding: 0 48px 0 13px; font: 400 16px Roboto, system-ui, sans-serif; background: #FFFFFF; color: #1B1F24">
+                <span style="position: absolute; right: 14px; top: 16px; font-size: 15px; color: #5A6270">km</span>
+              </div>
+              <span style="font-size: 12px; color: #5A6270">Defaults to your current km</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="a-note" style="font-size: 13px; font-weight: 500; color: #434A55">Note (optional)</label>
+              <textarea id="a-note" class="ph-a-note" rows="2" placeholder="Garage, oil brand, cost…" style="width: 100%; height: 72px; border: 1px solid #8A919C; border-radius: 8px; padding: 12px 14px; font: 400 16px Roboto, system-ui, sans-serif; resize: none; color: #1B1F24"></textarea>
+            </div>
+            <div style="background: #E9EEF6; border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+              <svg class="ic" width="20" height="20" style="color: #0B57D0; margin-top: 1px"><use href="#i-info"/></svg>
+              <span style="font-size: 14px; line-height: 20px; color: #1F2A3C">Next oil change at <b style="font-weight: 500">103,400 km</b> or by <b style="font-weight: 500">21 Dec 2027</b>, whichever comes first.</span>
+            </div>
+            <div class="sheet-actions" style="display: flex; justify-content: flex-end; gap: 8px">
+              <a href="#a2" style="height: 44px; padding: 0 20px; border-radius: 22px; color: #0B57D0; font-size: 15px; font-weight: 500; display: flex; align-items: center">Cancel</a>
+              <a href="#a2" style="height: 44px; padding: 0 24px; border-radius: 22px; background: #0B57D0; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center">Save</a>
+            </div>
+            <div class="hbar abs"></div>
+          </div>
+        </div></div>
+        <figcaption>A3 · Mark done sheet</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================================================== B ===================================================== -->
+  <section class="dir" id="dir-b">
+    <h2>B · Instrument Cluster</h2>
+    <p class="why">Dark, like a car dashboard: big days-left numbers inside progress rings, an oil gauge for the km estimate, and one accent colour per status. The boldest of the three and the most visual personality.</p>
+    <div class="tokens">
+      <span class="tok"><i style="background:#0E1013"></i>#0E1013 ground</span>
+      <span class="tok"><i style="background:#171A1F"></i>#171A1F card</span>
+      <span class="tok"><i style="background:#7CC4FF"></i>#7CC4FF OK / primary</span>
+      <span class="tok"><i style="background:#FFB547"></i>#FFB547 due soon</span>
+      <span class="tok"><i style="background:#FF6B6B"></i>#FF6B6B overdue</span>
+      <span class="tok font">Barlow · Barlow Condensed</span>
+    </div>
+    <div class="row">
+
+      <!-- B1 Car list -->
+      <figure id="b1">
+        <div class="phone"><div class="screen" style="background: #0E1013; color: #ECEEF1; font-family: Barlow, system-ui, sans-serif">
+          <div class="island"></div>
+          <div class="sbar"></div>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 20px 0; gap: 16px">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between">
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; color: #9AA0A8; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500">Mon 21 Dec</span>
+                <h3 style="margin: 0; font: 700 40px 'Barlow Condensed', sans-serif; letter-spacing: 0.5px; text-transform: uppercase">Garage</h3>
+              </div>
+              <button aria-label="Settings" style="width: 48px; height: 48px; border: 1px solid #2A2F37; border-radius: 24px; background: #171A1F; color: #C9CDD3; display: flex; align-items: center; justify-content: center; margin-top: 6px"><svg class="ic" width="22" height="22"><use href="#i-gear"/></svg></button>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: #2A1517; color: #FF8A8A; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FF6B6B"></span>1 overdue</span>
+              <span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: #2A2112; color: #FFC266; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FFB547"></span>1 due soon</span>
+              <span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: #13202B; color: #9CD3FF; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #7CC4FF"></span>1 ok</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+
+              <div style="background: #171A1F; border: 1px solid #23272E; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 16px">
+                <div style="position: relative; width: 72px; height: 72px; flex-shrink: 0">
+                  <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="31" fill="none" stroke="#2A2F37" stroke-width="5"/><circle cx="36" cy="36" r="31" fill="none" stroke="#FF6B6B" stroke-width="5" stroke-linecap="round" stroke-dasharray="194.8 194.8" transform="rotate(-90 36 36)"/></svg>
+                  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font: 700 26px/1 'Barlow Condensed', sans-serif; color: #FF8A8A">5</span><span style="font-size: 11px; color: #FF8A8A; font-weight: 600; letter-spacing: 1px">LATE</span></div>
+                </div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                  <span style="font: 600 20px 'Barlow Condensed', sans-serif; letter-spacing: 1.5px">06 KLM 482</span>
+                  <span style="font-size: 14px; color: #9AA0A8">Renault Clio 2019</span>
+                  <span style="font-size: 15px; font-weight: 600; color: #FF8A8A">Vehicle inspection overdue</span>
+                </div>
+                <svg class="ic" width="20" height="20" style="color: #6B717A; stroke-width: 2"><use href="#i-chev"/></svg>
+              </div>
+
+              <a href="#b2" style="background: #171A1F; border: 1px solid #23272E; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 16px">
+                <span style="position: relative; width: 72px; height: 72px; flex-shrink: 0">
+                  <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="31" fill="none" stroke="#2A2F37" stroke-width="5"/><circle cx="36" cy="36" r="31" fill="none" stroke="#FFB547" stroke-width="5" stroke-linecap="round" stroke-dasharray="183.1 194.8" transform="rotate(-90 36 36)"/></svg>
+                  <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font: 700 26px/1 'Barlow Condensed', sans-serif; color: #FFC266">12</span><span style="font-size: 11px; color: #FFC266; font-weight: 600; letter-spacing: 1px">DAYS</span></span>
+                </span>
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                  <span style="font: 600 20px 'Barlow Condensed', sans-serif; letter-spacing: 1.5px">34 ABC 123</span>
+                  <span style="font-size: 14px; color: #9AA0A8">Fiat Egea 2021</span>
+                  <span style="font-size: 15px; font-weight: 600; color: #FFC266">Oil change · 600 km left</span>
+                </span>
+                <svg class="ic" width="20" height="20" style="color: #6B717A; stroke-width: 2"><use href="#i-chev"/></svg>
+              </a>
+
+              <div style="background: #171A1F; border: 1px solid #23272E; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 16px">
+                <div style="position: relative; width: 72px; height: 72px; flex-shrink: 0">
+                  <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="31" fill="none" stroke="#2A2F37" stroke-width="5"/><circle cx="36" cy="36" r="31" fill="none" stroke="#7CC4FF" stroke-width="5" stroke-linecap="round" stroke-dasharray="160.6 194.8" transform="rotate(-90 36 36)"/></svg>
+                  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font: 700 26px/1 'Barlow Condensed', sans-serif">64</span><span style="font-size: 11px; color: #9AA0A8; font-weight: 600; letter-spacing: 1px">DAYS</span></div>
+                </div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                  <span style="font: 600 20px 'Barlow Condensed', sans-serif; letter-spacing: 1.5px">35 RTY 77</span>
+                  <span style="font-size: 14px; color: #9AA0A8">Toyota Corolla 2023</span>
+                  <span style="font-size: 15px; font-weight: 600; color: #C9CDD3">Insurance · 23 Feb 2027</span>
+                </div>
+                <svg class="ic" width="20" height="20" style="color: #6B717A; stroke-width: 2"><use href="#i-chev"/></svg>
+              </div>
+
+            </div>
+            <div style="flex: 1"></div>
+            <button style="height: 56px; flex-shrink: 0; border: 0; border-radius: 16px; background: #7CC4FF; color: #0B1320; font: 600 17px Barlow, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px"><svg class="ic" width="22" height="22" style="stroke-width: 2.2"><use href="#i-plus"/></svg>Add car</button>
+          </div>
+          <div class="hbar"></div>
+        </div></div>
+        <figcaption>B1 · Car list</figcaption>
+      </figure>
+
+      <!-- B2 Car detail -->
+      <figure id="b2">
+        <div class="phone"><div class="screen" style="background: #0E1013; color: #ECEEF1; font-family: Barlow, system-ui, sans-serif">
+          <div class="island"></div>
+          <div class="sbar"></div>
+          <div style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px">
+            <a href="#b1" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #171A1F; border: 1px solid #2A2F37; display: flex; align-items: center; justify-content: center"><svg class="ic" width="22" height="22" style="stroke-width: 2"><use href="#i-back"/></svg></a>
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center">
+              <h3 style="margin: 0; font: 600 22px 'Barlow Condensed', sans-serif; letter-spacing: 2px">34 ABC 123</h3>
+              <span style="font-size: 13px; color: #9AA0A8">Fiat Egea 2021 · 93,400 km</span>
+            </div>
+            <button aria-label="Edit car" style="width: 44px; height: 44px; border-radius: 22px; background: #171A1F; border: 1px solid #2A2F37; color: #ECEEF1; display: flex; align-items: center; justify-content: center"><svg class="ic" width="20" height="20"><use href="#i-edit"/></svg></button>
+          </div>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 0">
+
+            <div style="background: #171A1F; border: 1px solid #3A2E17; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; justify-content: space-between">
+                <span style="font-size: 13px; color: #9AA0A8; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600">Oil change</span>
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #FFC266; background: #2A2112; border-radius: 10px; padding: 3px 10px">DUE SOON</span>
+              </div>
+              <div style="position: relative; width: 220px; height: 124px; align-self: center">
+                <svg width="220" height="124" viewBox="0 0 220 124" aria-hidden="true"><path d="M14 116 A96 96 0 0 1 206 116" fill="none" stroke="#2A2F37" stroke-width="12" stroke-linecap="round"/><path d="M14 116 A96 96 0 0 1 206 116" fill="none" stroke="#FFB547" stroke-width="12" stroke-linecap="round" stroke-dasharray="283.5 301.6"/></svg>
+                <div style="position: absolute; left: 0; right: 0; top: 46px; display: flex; flex-direction: column; align-items: center"><span style="font: 700 44px/1 'Barlow Condensed', sans-serif; color: #FFC266">600 km</span><span style="font-size: 13px; color: #9AA0A8; margin-top: 4px">left of 10,000</span></div>
+              </div>
+              <span style="text-align: center; font-size: 15px; color: #C9CDD3">~12 days · around <b style="font-weight: 600; color: #ECEEF1">2 Jan 2027</b></span>
+              <div style="display: flex; gap: 10px; margin-top: 4px">
+                <button style="flex: 1; height: 44px; border: 1px solid #3A4048; border-radius: 14px; background: transparent; color: #ECEEF1; font: 600 15px Barlow, system-ui, sans-serif">Update km</button>
+                <a href="#b3" style="flex: 1; height: 44px; border-radius: 14px; background: #FFB547; color: #1D1405; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">Mark done</a>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <div style="background: #171A1F; border: 1px solid #23272E; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 13px; color: #9AA0A8; font-weight: 600; letter-spacing: 0.5px">MTV (January)</span>
+                <span style="display: flex; align-items: baseline; gap: 4px"><span style="font: 700 34px/1.1 'Barlow Condensed', sans-serif">41</span><span style="font-size: 14px; color: #9AA0A8">days</span></span>
+                <span style="font-size: 13px; color: #9AA0A8">31 Jan 2027</span>
+                <div style="height: 4px; border-radius: 2px; background: #2A2F37; margin: 6px 0"><div style="width: 78%; height: 4px; border-radius: 2px; background: #7CC4FF"></div></div>
+                <button style="height: 36px; border: 1px solid #3A4048; border-radius: 12px; background: transparent; color: #ECEEF1; font: 600 14px Barlow, system-ui, sans-serif">Paid</button>
+              </div>
+              <div style="background: #171A1F; border: 1px solid #23272E; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 13px; color: #9AA0A8; font-weight: 600; letter-spacing: 0.5px">Insurance</span>
+                <span style="display: flex; align-items: baseline; gap: 4px"><span style="font: 700 34px/1.1 'Barlow Condensed', sans-serif">83</span><span style="font-size: 14px; color: #9AA0A8">days</span></span>
+                <span style="font-size: 13px; color: #9AA0A8">14 Mar 2027</span>
+                <div style="height: 4px; border-radius: 2px; background: #2A2F37; margin: 6px 0"><div style="width: 77%; height: 4px; border-radius: 2px; background: #7CC4FF"></div></div>
+                <button style="height: 36px; border: 1px solid #3A4048; border-radius: 12px; background: transparent; color: #ECEEF1; font: 600 14px Barlow, system-ui, sans-serif">Done</button>
+              </div>
+              <div style="background: #171A1F; border: 1px solid #23272E; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 13px; color: #9AA0A8; font-weight: 600; letter-spacing: 0.5px">Kasko</span>
+                <span style="display: flex; align-items: baseline; gap: 4px"><span style="font: 700 34px/1.1 'Barlow Condensed', sans-serif">132</span><span style="font-size: 14px; color: #9AA0A8">days</span></span>
+                <span style="font-size: 13px; color: #9AA0A8">2 May 2027</span>
+                <div style="height: 4px; border-radius: 2px; background: #2A2F37; margin: 6px 0"><div style="width: 64%; height: 4px; border-radius: 2px; background: #7CC4FF"></div></div>
+                <button style="height: 36px; border: 1px solid #3A4048; border-radius: 12px; background: transparent; color: #ECEEF1; font: 600 14px Barlow, system-ui, sans-serif">Done</button>
+              </div>
+              <div style="background: #171A1F; border: 1px solid #23272E; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 13px; color: #9AA0A8; font-weight: 600; letter-spacing: 0.5px">Vehicle inspection</span>
+                <span style="display: flex; align-items: baseline; gap: 4px"><span style="font: 700 34px/1.1 'Barlow Condensed', sans-serif">242</span><span style="font-size: 14px; color: #9AA0A8">days</span></span>
+                <span style="font-size: 13px; color: #9AA0A8">20 Aug 2027</span>
+                <div style="height: 4px; border-radius: 2px; background: #2A2F37; margin: 6px 0"><div style="width: 67%; height: 4px; border-radius: 2px; background: #7CC4FF"></div></div>
+                <button style="height: 36px; border: 1px solid #3A4048; border-radius: 12px; background: transparent; color: #ECEEF1; font: 600 14px Barlow, system-ui, sans-serif">Done</button>
+              </div>
+            </div>
+
+            <button style="height: 48px; flex-shrink: 0; border: 1px solid #2A2F37; border-radius: 14px; background: #171A1F; color: #ECEEF1; font: 600 15px Barlow, system-ui, sans-serif; display: flex; align-items: center; justify-content: space-between; padding: 0 16px"><span style="display: flex; align-items: center; gap: 10px"><svg class="ic" width="20" height="20"><use href="#i-history"/></svg>History</span><svg class="ic" width="18" height="18" style="color: #6B717A; stroke-width: 2"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="hbar"></div>
+        </div></div>
+        <figcaption>B2 · Car detail</figcaption>
+      </figure>
+
+      <!-- B3 Mark done -->
+      <figure id="b3">
+        <div class="phone"><div class="screen" style="background: #0E1013; color: #ECEEF1; font-family: Barlow, system-ui, sans-serif">
+          <div class="island"></div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 64px 16px 0">
+            <div style="height: 44px; display: flex; align-items: center; justify-content: center; font: 600 22px 'Barlow Condensed', sans-serif; letter-spacing: 2px">34 ABC 123</div>
+            <div style="height: 238px; border-radius: 22px; background: #171A1F"></div>
+          </div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6)"></div>
+          <div class="sbar" style="position: relative"></div>
+          <div role="dialog" aria-label="Mark oil change done" style="position: absolute; left: 0; right: 0; bottom: 0; background: #171A1F; border-top: 1px solid #2A2F37; border-radius: 28px 28px 0 0; padding: 0 20px; display: flex; flex-direction: column; gap: 18px">
+            <div style="height: 20px; display: flex; align-items: flex-end; justify-content: center"><span style="width: 40px; height: 5px; border-radius: 3px; background: #3A4048"></span></div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 13px; color: #FFC266; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600">Oil change · 34 ABC 123</span>
+              <h3 style="margin: 0; font: 700 32px 'Barlow Condensed', sans-serif; letter-spacing: 0.5px; text-transform: uppercase">Mark as done</h3>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span id="b-date-label" style="font-size: 13px; color: #9AA0A8; font-weight: 600; letter-spacing: 0.5px">Done date</span>
+              <div role="group" aria-labelledby="b-date-label" style="display: flex; gap: 8px">
+                <button aria-pressed="true" style="height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: #ECEEF1; color: #0E1013; font: 600 15px Barlow, system-ui, sans-serif">Today · 21 Dec</button>
+                <button aria-pressed="false" style="height: 40px; padding: 0 16px; border: 1px solid #3A4048; border-radius: 12px; background: transparent; color: #ECEEF1; font: 600 15px Barlow, system-ui, sans-serif">Yesterday</button>
+                <button aria-label="Pick a date" style="width: 44px; height: 40px; border: 1px solid #3A4048; border-radius: 12px; background: transparent; color: #ECEEF1; display: flex; align-items: center; justify-content: center"><svg class="ic" width="18" height="18"><use href="#i-cal"/></svg></button>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="b-km" style="font-size: 13px; color: #9AA0A8; font-weight: 600; letter-spacing: 0.5px">Km at oil change</label>
+              <div style="display: flex; align-items: center; gap: 10px; background: #0E1013; border: 2px solid #FFB547; border-radius: 16px; padding: 0 16px; height: 72px">
+                <input id="b-km" class="ph-b" inputmode="numeric" placeholder="93,400" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #ECEEF1; font: 700 40px 'Barlow Condensed', sans-serif; letter-spacing: 1px">
+                <span style="font: 600 20px 'Barlow Condensed', sans-serif; color: #9AA0A8">KM</span>
+              </div>
+              <span style="font-size: 13px; color: #9AA0A8">Current km · last entry 18 Dec</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="b-note" style="font-size: 13px; color: #9AA0A8; font-weight: 600; letter-spacing: 0.5px">Note (optional)</label>
+              <input id="b-note" class="ph-b-note" placeholder="Garage, oil brand, cost…" style="height: 48px; border: 1px solid #3A4048; border-radius: 12px; background: #0E1013; color: #ECEEF1; padding: 0 14px; font: 400 16px Barlow, system-ui, sans-serif">
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <div style="background: #0E1013; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #9AA0A8; font-weight: 600; letter-spacing: 1px">NEXT AT</span><span style="font: 700 24px 'Barlow Condensed', sans-serif">103,400 km</span></div>
+              <div style="background: #0E1013; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #9AA0A8; font-weight: 600; letter-spacing: 1px">OR BY</span><span style="font: 700 24px 'Barlow Condensed', sans-serif">21 Dec 2027</span></div>
+            </div>
+            <div class="sheet-actions" style="display: flex; gap: 10px">
+              <a href="#b2" style="height: 54px; padding: 0 22px; border: 1px solid #3A4048; border-radius: 16px; font-size: 16px; font-weight: 600; display: flex; align-items: center">Cancel</a>
+              <a href="#b2" style="flex: 1; height: 54px; border-radius: 16px; background: #FFB547; color: #1D1405; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg class="ic" width="20" height="20" style="stroke-width: 2.4"><use href="#i-check"/></svg>Save to history</a>
+            </div>
+            <div class="hbar abs"></div>
+          </div>
+        </div></div>
+        <figcaption>B3 · Mark done sheet</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================================================== C ===================================================== -->
+  <section class="dir" id="dir-c">
+    <h2>C · Plate &amp; Timeline</h2>
+    <p class="why">Warm off-white paper and serif type. Each car is drawn as a real Turkish plate with the blue TR strip, and the car detail lists items as a timeline sorted by date. Calm, distinctive and good for a portfolio.</p>
+    <div class="tokens">
+      <span class="tok"><i style="background:#F4EFE6"></i>#F4EFE6 paper</span>
+      <span class="tok"><i style="background:#1F1B16"></i>#1F1B16 ink</span>
+      <span class="tok"><i style="background:#1E4FA8"></i>#1E4FA8 TR blue</span>
+      <span class="tok"><i style="background:#A84A12"></i>#A84A12 due soon</span>
+      <span class="tok"><i style="background:#A4161A"></i>#A4161A overdue</span>
+      <span class="tok font">Fraunces · IBM Plex Sans</span>
+    </div>
+    <div class="row">
+
+      <!-- C1 Car list -->
+      <figure id="c1">
+        <div class="phone"><div class="screen" style="background: #F4EFE6; color: #1F1B16; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+          <div class="island"></div>
+          <div class="sbar"></div>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px 24px 0">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 13px; color: #6B6257; letter-spacing: 0.4px">Monday, 21 December</span>
+                <h3 style="margin: 0; font: 600 40px/1.1 Fraunces, Georgia, serif; letter-spacing: -0.8px">Your cars</h3>
+              </div>
+              <button aria-label="Settings" style="width: 44px; height: 44px; border: 1px solid #D8CDBA; border-radius: 22px; background: transparent; color: #1F1B16; display: flex; align-items: center; justify-content: center"><svg class="ic" width="20" height="20" style="stroke-width: 1.6"><use href="#i-sliders"/></svg></button>
+            </div>
+            <p style="margin: 14px 0 22px; font: 400 17px/1.45 Fraunces, Georgia, serif; color: #3D362E">One thing is late and one is coming up. Everything else is in order.</p>
+            <div style="display: flex; flex-direction: column">
+
+              <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-top: 1px solid #DDD2C0">
+                <div style="display: flex; align-items: center; justify-content: space-between">
+                  <span style="display: flex; height: 40px; border: 2px solid #1F1B16; border-radius: 6px; background: #FFFFFF; overflow: hidden"><span style="width: 20px; background: #1E4FA8; color: #FFFFFF; font-size: 9px; font-weight: 600; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px">TR</span><span style="padding: 0 12px; display: flex; align-items: center; font: 600 22px 'IBM Plex Sans Condensed', sans-serif; letter-spacing: 1.5px">06 KLM 482</span></span>
+                  <span style="font-size: 13px; color: #6B6257">Renault Clio 2019</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #A4161A; flex-shrink: 0"></span><span style="font-size: 15px; color: #A4161A; font-weight: 600">Vehicle inspection</span><span style="font-size: 15px; color: #A4161A">· 5 days late</span></div>
+              </div>
+
+              <a href="#c2" style="display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-top: 1px solid #DDD2C0">
+                <span style="display: flex; align-items: center; justify-content: space-between">
+                  <span style="display: flex; height: 40px; border: 2px solid #1F1B16; border-radius: 6px; background: #FFFFFF; overflow: hidden"><span style="width: 20px; background: #1E4FA8; color: #FFFFFF; font-size: 9px; font-weight: 600; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px">TR</span><span style="padding: 0 12px; display: flex; align-items: center; font: 600 22px 'IBM Plex Sans Condensed', sans-serif; letter-spacing: 1.5px">34 ABC 123</span></span>
+                  <span style="font-size: 13px; color: #6B6257">Fiat Egea 2021</span>
+                </span>
+                <span style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #A84A12; flex-shrink: 0"></span><span style="font-size: 15px; color: #A84A12; font-weight: 600">Oil change</span><span style="font-size: 15px; color: #A84A12">· in about 12 days</span></span>
+              </a>
+
+              <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-top: 1px solid #DDD2C0; border-bottom: 1px solid #DDD2C0">
+                <div style="display: flex; align-items: center; justify-content: space-between">
+                  <span style="display: flex; height: 40px; border: 2px solid #1F1B16; border-radius: 6px; background: #FFFFFF; overflow: hidden"><span style="width: 20px; background: #1E4FA8; color: #FFFFFF; font-size: 9px; font-weight: 600; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px">TR</span><span style="padding: 0 12px; display: flex; align-items: center; font: 600 22px 'IBM Plex Sans Condensed', sans-serif; letter-spacing: 1.5px">35 RTY 77</span></span>
+                  <span style="font-size: 13px; color: #6B6257">Toyota Corolla 2023</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5E6670; flex-shrink: 0"></span><span style="font-size: 15px; color: #3D362E; font-weight: 600">Insurance</span><span style="font-size: 15px; color: #6B6257">· 23 Feb, in 64 days</span></div>
+              </div>
+
+            </div>
+            <div style="flex: 1"></div>
+            <button style="align-self: center; height: 52px; padding: 0 28px; border: 0; border-radius: 26px; background: #1F1B16; color: #F4EFE6; font: 500 16px 'IBM Plex Sans', system-ui, sans-serif; display: flex; align-items: center; gap: 10px; margin-bottom: 16px"><svg class="ic" width="20" height="20" style="stroke-width: 2"><use href="#i-plus"/></svg>Add a car</button>
+          </div>
+          <div class="hbar"></div>
+        </div></div>
+        <figcaption>C1 · Car list</figcaption>
+      </figure>
+
+      <!-- C2 Car detail -->
+      <figure id="c2">
+        <div class="phone"><div class="screen" style="background: #F4EFE6; color: #1F1B16; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+          <div class="island"></div>
+          <div class="sbar"></div>
+          <div style="height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 12px">
+            <a href="#c1" style="height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 4px; font-size: 15px"><svg class="ic" width="20" height="20"><use href="#i-back"/></svg>Cars</a>
+            <div style="display: flex; gap: 4px">
+              <button style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: #1F1B16; font: 500 15px 'IBM Plex Sans', system-ui, sans-serif">History</button>
+              <button style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: #1F1B16; font: 500 15px 'IBM Plex Sans', system-ui, sans-serif">Edit</button>
+            </div>
+          </div>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 24px 0">
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+              <span style="display: flex; height: 52px; border: 2.5px solid #1F1B16; border-radius: 8px; background: #FFFFFF; overflow: hidden"><span style="width: 26px; background: #1E4FA8; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px">TR</span><span style="padding: 0 16px; display: flex; align-items: center; font: 600 30px 'IBM Plex Sans Condensed', sans-serif; letter-spacing: 2px">34 ABC 123</span></span>
+              <h3 style="margin: 0; font: 600 26px/1.2 Fraunces, Georgia, serif; letter-spacing: -0.4px">Fiat Egea 2021</h3>
+              <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #6B6257">
+                <span><b style="font-weight: 600; color: #1F1B16">93,400 km</b> · 3 days ago</span>
+                <button style="height: 32px; padding: 0 12px; border: 1px solid #1F1B16; border-radius: 16px; background: transparent; color: #1F1B16; font: 500 13px 'IBM Plex Sans', system-ui, sans-serif">Update km</button>
+              </div>
+            </div>
+            <h4 style="margin: 26px 0 14px; font: 500 12px 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #6B6257">Coming up</h4>
+            <div style="display: flex; flex-direction: column">
+
+              <div style="display: flex; gap: 12px">
+                <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end"><span style="font: 600 28px/1 Fraunces, Georgia, serif; color: #A84A12">~2</span><span style="font-size: 12px; color: #A84A12; margin-top: 2px">Jan</span></div>
+                <div style="width: 14px; flex-shrink: 0; position: relative"><span style="position: absolute; left: 6px; top: 14px; bottom: 0; width: 2px; background: #DDD2C0"></span><span style="position: absolute; left: 0; top: 6px; width: 14px; height: 14px; border-radius: 7px; background: #A84A12"></span></div>
+                <div style="flex: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 20px">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Oil change</span><span style="font-size: 13px; color: #A84A12">Due soon · ~12 days</span><span style="font-size: 13px; color: #6B6257">9,400 / 10,000 km</span></div>
+                  <a href="#c3" style="height: 34px; padding: 0 14px; border-radius: 17px; background: #1F1B16; color: #F4EFE6; font-size: 13px; font-weight: 500; display: flex; align-items: center">Done</a>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 12px">
+                <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end"><span style="font: 600 28px/1 Fraunces, Georgia, serif">31</span><span style="font-size: 12px; color: #6B6257; margin-top: 2px">Jan</span></div>
+                <div style="width: 14px; flex-shrink: 0; position: relative"><span style="position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: #DDD2C0"></span><span style="position: absolute; left: 0; top: 6px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 7px; border: 2px solid #1F1B16; background: #F4EFE6"></span></div>
+                <div style="flex: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 20px">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">MTV (January)</span><span style="font-size: 13px; color: #6B6257">in 41 days</span></div>
+                  <button style="height: 34px; padding: 0 14px; border: 1px solid #BFB2A0; border-radius: 17px; background: transparent; color: #1F1B16; font: 500 13px 'IBM Plex Sans', system-ui, sans-serif">Paid</button>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 12px">
+                <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end"><span style="font: 600 28px/1 Fraunces, Georgia, serif">14</span><span style="font-size: 12px; color: #6B6257; margin-top: 2px">Mar</span></div>
+                <div style="width: 14px; flex-shrink: 0; position: relative"><span style="position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: #DDD2C0"></span><span style="position: absolute; left: 0; top: 6px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 7px; border: 2px solid #1F1B16; background: #F4EFE6"></span></div>
+                <div style="flex: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 20px">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Insurance</span><span style="font-size: 13px; color: #6B6257">in 83 days</span></div>
+                  <button style="height: 34px; padding: 0 14px; border: 1px solid #BFB2A0; border-radius: 17px; background: transparent; color: #1F1B16; font: 500 13px 'IBM Plex Sans', system-ui, sans-serif">Done</button>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 12px">
+                <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end"><span style="font: 600 28px/1 Fraunces, Georgia, serif">2</span><span style="font-size: 12px; color: #6B6257; margin-top: 2px">May</span></div>
+                <div style="width: 14px; flex-shrink: 0; position: relative"><span style="position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: #DDD2C0"></span><span style="position: absolute; left: 0; top: 6px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 7px; border: 2px solid #1F1B16; background: #F4EFE6"></span></div>
+                <div style="flex: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 20px">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Kasko</span><span style="font-size: 13px; color: #6B6257">in 132 days</span></div>
+                  <button style="height: 34px; padding: 0 14px; border: 1px solid #BFB2A0; border-radius: 17px; background: transparent; color: #1F1B16; font: 500 13px 'IBM Plex Sans', system-ui, sans-serif">Done</button>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 12px">
+                <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end"><span style="font: 600 28px/1 Fraunces, Georgia, serif">20</span><span style="font-size: 12px; color: #6B6257; margin-top: 2px">Aug</span></div>
+                <div style="width: 14px; flex-shrink: 0; position: relative"><span style="position: absolute; left: 6px; top: 0; height: 8px; width: 2px; background: #DDD2C0"></span><span style="position: absolute; left: 0; top: 6px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 7px; border: 2px solid #1F1B16; background: #F4EFE6"></span></div>
+                <div style="flex: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 8px">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Vehicle inspection</span><span style="font-size: 13px; color: #6B6257">in 242 days · every 2 years</span></div>
+                  <button style="height: 34px; padding: 0 14px; border: 1px solid #BFB2A0; border-radius: 17px; background: transparent; color: #1F1B16; font: 500 13px 'IBM Plex Sans', system-ui, sans-serif">Done</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div class="hbar"></div>
+        </div></div>
+        <figcaption>C2 · Car detail</figcaption>
+      </figure>
+
+      <!-- C3 Mark done -->
+      <figure id="c3">
+        <div class="phone"><div class="screen" style="background: #F4EFE6; color: #1F1B16; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+          <div class="island"></div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; padding: 110px 24px 0; display: flex; flex-direction: column; gap: 10px">
+            <span style="display: flex; width: 236px; height: 52px; border: 2.5px solid #1F1B16; border-radius: 8px; background: #FFFFFF"></span>
+            <span style="font: 600 26px Fraunces, Georgia, serif">Fiat Egea 2021</span>
+          </div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(31, 27, 22, 0.45)"></div>
+          <div class="sbar" style="position: relative; color: #FFFFFF"></div>
+          <div role="dialog" aria-label="Mark oil change done" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FBF8F2; border-radius: 24px 24px 0 0; padding: 0 24px; display: flex; flex-direction: column; gap: 18px">
+            <div style="height: 20px; display: flex; align-items: flex-end; justify-content: center"><span style="width: 36px; height: 4px; border-radius: 2px; background: #CFC3B0"></span></div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: #6B6257; font-weight: 500">34 ABC 123 · Oil change</span>
+              <h3 style="margin: 0; font: 600 30px/1.15 Fraunces, Georgia, serif; letter-spacing: -0.5px">Oil changed. When, and at what km?</h3>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <label for="c-date" style="font-size: 13px; color: #6B6257">Date</label>
+                <input id="c-date" class="ph-c" placeholder="21 Dec 2026" style="width: 100%; height: 44px; border: 0; border-bottom: 1.5px solid #1F1B16; background: transparent; padding: 0; font: 400 20px Fraunces, Georgia, serif; color: #1F1B16">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <label for="c-km" style="font-size: 13px; color: #6B6257">Km</label>
+                <input id="c-km" class="ph-c" inputmode="numeric" placeholder="93,400" style="width: 100%; height: 44px; border: 0; border-bottom: 1.5px solid #1F1B16; background: transparent; padding: 0; font: 400 20px Fraunces, Georgia, serif; color: #1F1B16">
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <label for="c-note" style="font-size: 13px; color: #6B6257">Note, if you like</label>
+              <input id="c-note" class="ph-c-note" placeholder="Garage, oil brand, what it cost" style="width: 100%; height: 44px; border: 0; border-bottom: 1.5px solid #CFC3B0; background: transparent; padding: 0; font: 400 16px 'IBM Plex Sans', system-ui, sans-serif; color: #1F1B16">
+            </div>
+            <div style="border: 1px dashed #BFB2A0; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: #F4EFE6">
+              <span style="font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: #6B6257; font-weight: 500">Next one</span>
+              <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #3D362E">At</span><span style="font-weight: 600">103,400 km</span></div>
+              <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #3D362E">Or by</span><span style="font-weight: 600">21 Dec 2027</span></div>
+              <span style="font-size: 13px; color: #6B6257">Whichever comes first. Reminders 14, 7 and 3 days before.</span>
+            </div>
+            <div class="sheet-actions" style="display: flex; flex-direction: column; gap: 6px">
+              <a href="#c2" style="height: 54px; border-radius: 27px; background: #1F1B16; color: #F4EFE6; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center">Save to history</a>
+              <a href="#c2" style="height: 44px; color: #3D362E; font-size: 15px; display: flex; align-items: center; justify-content: center">Not now</a>
+            </div>
+            <div class="hbar abs"></div>
+          </div>
+        </div></div>
+        <figcaption>C3 · Mark done sheet</figcaption>
+      </figure>
+
+    </div>
+  </section>
+</main>
+
+<script>
+  // Fill every status bar and home/gesture bar with both platform variants; CSS shows one.
+  const SBAR = `
+    <div class="p-ios"><span>9:41</span><span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="2" height="4" rx="1" fill="currentColor" opacity="0.5"/></svg>
+    </span></div>
+    <div class="p-android"><span>10:00</span><span class="icons">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M14 0v14H0z" fill="currentColor"/></svg>
+      <svg width="9" height="14" viewBox="0 0 9 14" aria-hidden="true"><rect x="0" y="1" width="9" height="13" rx="1.5" fill="currentColor"/><rect x="3" y="0" width="3" height="2" fill="currentColor"/></svg>
+    </span></div>`;
+  const HBAR = `<div class="p-ios"><span></span></div><div class="p-android"><span></span></div>`;
+  document.querySelectorAll('.sbar').forEach(el => { el.innerHTML = SBAR; });
+  document.querySelectorAll('.hbar').forEach(el => { el.innerHTML = HBAR; });
+
+  // Platform toggle, remembered per browser.
+  const buttons = document.querySelectorAll('[data-platform]');
+  function setPlatform(p) {
+    document.body.classList.toggle('ios', p === 'ios');
+    document.body.classList.toggle('android', p === 'android');
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.platform === p)));
+    try { localStorage.setItem('car-reminder-platform', p); } catch (e) {}
+  }
+  buttons.forEach(b => b.addEventListener('click', () => setPlatform(b.dataset.platform)));
+  let saved = null;
+  try { saved = localStorage.getItem('car-reminder-platform'); } catch (e) {}
+  setPlatform(saved === 'android' ? 'android' : 'ios');
+</script>
+</body>
+</html>

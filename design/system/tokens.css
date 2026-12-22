@@ -1,0 +1,170 @@
+/* =========================================================================
+   Car Reminder · Design tokens (Direction A · Calm Utility)
+   Material 3 roles. Names map 1:1 to Compose `ColorScheme` fields where one
+   exists; app-specific roles (status) live in a custom `AppColors` object.
+   ========================================================================= */
+
+:root, [data-theme="light"] {
+  /* ---------- Color · light ---------- */
+  --primary: #0B57D0;
+  --on-primary: #FFFFFF;
+  --primary-container: #D3E3FD;
+  --on-primary-container: #0B3D78;
+
+  --secondary: #535F70;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #E9EEF6;
+  --on-secondary-container: #1F2A3C;
+
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #93000A;
+
+  --background: #F6F7F9;
+  --on-background: #1B1F24;
+  --surface: #F6F7F9;
+  --on-surface: #1B1F24;
+  --on-surface-variant: #5A6270;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: #F0F2F5;
+  --surface-container: #EBEDF1;
+  --surface-container-high: #E5E8EC;
+  --surface-container-highest: #DFE2E7;
+
+  --outline: #8A919C;
+  --outline-variant: #E3E6EB;
+
+  --inverse-surface: #2E3238;
+  --inverse-on-surface: #EFF1F4;
+  --inverse-primary: #A8C7FA;
+  --scrim: rgba(15, 20, 30, 0.38);
+
+  /* App status roles (AppColors) */
+  --status-ok-container: #E8EBF0;
+  --status-ok-on: #3E4652;
+  --status-soon-container: #FFE7C2;
+  --status-soon-on: #7A4100;
+  --status-soon-accent: #C77A12;
+  --status-soon-outline: #F2D7A6;
+  --status-over-container: #FFDAD6;
+  --status-over-on: #93000A;
+  --status-over-accent: #BA1A1A;
+  --status-over-outline: #F5B8B1;
+  --progress-track: #EBEDF1;
+
+  /* ---------- Typography ---------- */
+  --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* ---------- Spacing (4 pt grid) ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+
+  /* ---------- Shape ---------- */
+  --r-xs: 4px;    /* snackbar, menu */
+  --r-sm: 6px;    /* plate tag */
+  --r-md: 8px;    /* text field, status chip, filter chip */
+  --r-lg: 12px;   /* banner, info box */
+  --r-xl: 16px;   /* card, FAB */
+  --r-2xl: 28px;  /* bottom sheet, dialog */
+  --r-full: 999px;/* buttons, icon buttons, switch */
+
+  /* ---------- Elevation ---------- */
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgba(20, 30, 50, 0.10), 0 1px 3px rgba(20, 30, 50, 0.08);
+  --elev-2: 0 2px 6px rgba(20, 30, 50, 0.14);
+  --elev-3: 0 3px 8px rgba(20, 30, 50, 0.18);
+  --elev-4: 0 8px 24px rgba(20, 30, 50, 0.20);
+
+  /* ---------- State layers (M3) ---------- */
+  --state-hover: 0.08;
+  --state-focus: 0.10;
+  --state-pressed: 0.10;
+  --state-drag: 0.16;
+
+  /* ---------- Motion ---------- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-short: 150ms;
+  --dur-medium: 300ms;
+
+  color-scheme: light;
+}
+
+/* ---------- Color · dark ---------- */
+[data-theme="dark"] {
+  --primary: #A8C7FA;
+  --on-primary: #062E6F;
+  --primary-container: #0842A0;
+  --on-primary-container: #D3E3FD;
+
+  --secondary: #BBC7DB;
+  --on-secondary: #253140;
+  --secondary-container: #2A3442;
+  --on-secondary-container: #D7E3F7;
+
+  --error: #FFB4AB;
+  --on-error: #690005;
+  --error-container: #93000A;
+  --on-error-container: #FFDAD6;
+
+  --background: #111318;
+  --on-background: #E2E2E9;
+  --surface: #111318;
+  --on-surface: #E2E2E9;
+  --on-surface-variant: #C4C6D0;
+  --surface-container-lowest: #0C0E12;
+  --surface-container-low: #191C21;
+  --surface-container: #1D2025;
+  --surface-container-high: #282A2F;
+  --surface-container-highest: #33353A;
+
+  --outline: #8E9099;
+  --outline-variant: #3A3D44;
+
+  --inverse-surface: #E2E2E9;
+  --inverse-on-surface: #2E3036;
+  --inverse-primary: #0B57D0;
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  --status-ok-container: #2E333B;
+  --status-ok-on: #C9CED8;
+  --status-soon-container: #4A2F00;
+  --status-soon-on: #FFDDB3;
+  --status-soon-accent: #FFB95C;
+  --status-soon-outline: #6B4600;
+  --status-over-container: #5C0A0B;
+  --status-over-on: #FFDAD6;
+  --status-over-accent: #FFB4AB;
+  --status-over-outline: #8C1D18;
+  --progress-track: #2E333B;
+
+  --elev-1: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --elev-2: 0 2px 6px rgba(0, 0, 0, 0.55);
+  --elev-3: 0 3px 10px rgba(0, 0, 0, 0.6);
+  --elev-4: 0 8px 24px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
+
+/* ---------- Type scale (M3, Roboto) ---------- */
+.t-display-l  { font: 400 57px/64px var(--font-sans); letter-spacing: -0.25px; }
+.t-display-m  { font: 400 45px/52px var(--font-sans); letter-spacing: 0; }
+.t-display-s  { font: 400 36px/44px var(--font-sans); letter-spacing: 0; }
+.t-headline-l { font: 500 32px/40px var(--font-sans); letter-spacing: 0; }
+.t-headline-m { font: 500 28px/36px var(--font-sans); letter-spacing: -0.2px; }
+.t-headline-s { font: 500 24px/32px var(--font-sans); letter-spacing: 0; }
+.t-title-l    { font: 500 22px/28px var(--font-sans); letter-spacing: 0; }
+.t-title-m    { font: 500 16px/24px var(--font-sans); letter-spacing: 0.15px; }
+.t-title-s    { font: 500 14px/20px var(--font-sans); letter-spacing: 0.1px; }
+.t-body-l     { font: 400 16px/24px var(--font-sans); letter-spacing: 0.5px; }
+.t-body-m     { font: 400 14px/20px var(--font-sans); letter-spacing: 0.25px; }
+.t-body-s     { font: 400 13px/18px var(--font-sans); letter-spacing: 0.2px; }
+.t-label-l    { font: 500 14px/20px var(--font-sans); letter-spacing: 0.1px; }
+.t-label-m    { font: 500 12px/16px var(--font-sans); letter-spacing: 0.5px; }
+.t-label-s    { font: 500 11px/16px var(--font-sans); letter-spacing: 0.5px; }
+/* App-specific */
+.t-plate      { font: 600 14px/20px var(--font-mono); letter-spacing: 0.5px; }
+.t-plate-l    { font: 500 20px/28px var(--font-mono); letter-spacing: 0.5px; }
+.t-numeric    { font-variant-numeric: tabular-nums; }
+.t-overline   { font: 500 12px/16px var(--font-sans); letter-spacing: 0.6px; text-transform: uppercase; }
