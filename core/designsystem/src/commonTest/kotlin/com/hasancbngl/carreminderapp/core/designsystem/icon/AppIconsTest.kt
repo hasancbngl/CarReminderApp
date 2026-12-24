@@ -67,4 +67,21 @@ class AppIconsTest {
         // A flat group (no nested groups) keeps tinting predictable.
         assertThat(AppIcons.Info.root.iterator().asSequence().filterIsInstance<VectorGroup>().toList()).isEmpty()
     }
+
+    @Test
+    fun `withStroke changes only the stroke width and leaves the original untouched`() {
+        val original = AppIcons.Car
+        val thin = original.withStroke(1.5f)
+        val before = original.paths()
+        val after = thin.paths()
+        assertThat(thin.name).isEqualTo(original.name)
+        assertThat(after.map { it.pathData }).isEqualTo(before.map { it.pathData })
+        after.forEach { path ->
+            assertThat(path.strokeLineWidth).isEqualTo(1.5f)
+            assertThat(path.strokeLineCap).isEqualTo(StrokeCap.Round)
+            assertThat(path.strokeLineJoin).isEqualTo(StrokeJoin.Round)
+            assertThat(path.fill).isNull()
+        }
+        assertThat(original.paths().map { it.strokeLineWidth }.distinct()).isEqualTo(listOf(1.8f))
+    }
 }

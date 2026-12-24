@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
@@ -126,6 +127,31 @@ object AppIcons {
 /** SVG `<circle>` as path data (two half arcs). */
 private fun circle(cx: Float, cy: Float, r: Float): String =
     "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"
+
+/**
+ * The same icon drawn with a different stroke width. The empty-state art draws its
+ * 44 dp icon at stroke 1.5 (`.empty .art .ic`).
+ */
+internal fun ImageVector.withStroke(strokeWidth: Float): ImageVector =
+    ImageVector.Builder(
+        name = name,
+        defaultWidth = defaultWidth,
+        defaultHeight = defaultHeight,
+        viewportWidth = viewportWidth,
+        viewportHeight = viewportHeight,
+    ).apply {
+        root.iterator().forEach { node ->
+            val path = node as? VectorPath ?: return@forEach
+            addPath(
+                pathData = path.pathData,
+                fill = path.fill,
+                stroke = path.stroke,
+                strokeLineWidth = strokeWidth,
+                strokeLineCap = path.strokeLineCap,
+                strokeLineJoin = path.strokeLineJoin,
+            )
+        }
+    }.build()
 
 private fun lineIcon(name: String, vararg paths: String): ImageVector =
     ImageVector.Builder(
