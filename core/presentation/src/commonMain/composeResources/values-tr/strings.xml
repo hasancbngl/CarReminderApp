@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- TASLAK metin: henüz design/system içinde yok, onay bekliyor. -->
     <string name="error_disk_full">Cihazınızın depolama alanı dolu. Biraz yer açıp tekrar deneyin.</string>
     <string name="error_not_found">Bu kayıt bulunamadı. Silinmiş olabilir.</string>
     <string name="error_unknown">Bir şeyler ters gitti. Lütfen tekrar deneyin.</string>
