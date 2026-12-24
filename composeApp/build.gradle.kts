@@ -1,0 +1,37 @@
+plugins {
+    alias(libs.plugins.convention.cmp.application)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.domain)
+            implementation(projects.core.data)
+            implementation(projects.core.database)
+            implementation(projects.core.presentation)
+            implementation(projects.core.designsystem)
+
+            implementation(projects.feature.carlist.data)
+            implementation(projects.feature.carlist.presentation)
+            implementation(projects.feature.cardetail.data)
+            implementation(projects.feature.cardetail.presentation)
+            implementation(projects.feature.caredit.data)
+            implementation(projects.feature.caredit.presentation)
+            implementation(projects.feature.history.data)
+            implementation(projects.feature.history.presentation)
+            implementation(projects.feature.kmupdate.data)
+            implementation(projects.feature.kmupdate.presentation)
+            implementation(projects.feature.settings.data)
+            implementation(projects.feature.settings.presentation)
+
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.bundles.koin.common)
+            implementation(libs.jetbrains.navigation.compose)
+            implementation(libs.jetbrains.lifecycle.viewmodel.compose)
+            implementation(libs.jetbrains.lifecycle.runtime.compose)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.testRunner)
+        }
+    }
+}

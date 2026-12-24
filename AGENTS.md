@@ -4,7 +4,7 @@
 
 ## 1. What we are building
 
-A **local-only** app for car owners in Türkiye, built for **Android and iOS from one Compose Multiplatform codebase** with shared UI and logic. It is a portfolio and learning project.
+A **local-only** app for car owners in Türkiye, built for **Android and iOS from one Compose Multiplatform codebase** with shared UI and logic.
 
 - **Spec (source of truth for behaviour):** [`.claude/notion-file/car-reminder-app-spec.pdf`](.claude/notion-file/car-reminder-app-spec.pdf). Read the relevant section before building any feature.
 - Any number of cars. Each car has five tracked items, all equally important:
@@ -60,6 +60,8 @@ iosApp/                          Xcode project, iOS entry point
 :feature:<name>:presentation     ViewModel, State/Action/Event, Root/Screen composables
 ```
 
+Features (one per screen): `carlist`, `cardetail` (includes the mark-done sheet), `caredit`, `history`, `kmupdate`, `settings`.
+
 - Dependencies: `presentation → domain ← data`. `domain` depends only on `core:domain`. Features **never** depend on each other. Code moves to `core` only when 2+ features need it.
 - Where to put things:
   - Due-date, status and oil-estimate rules are pure functions of car data plus today's date, in `domain`.
@@ -67,7 +69,21 @@ iosApp/                          Xcode project, iOS entry point
   - Strings live in `composeResources/values` and `values-tr`. Icons go in the `AppIcons` object in `:core:designsystem`.
   - Tests go in `commonTest` of the module under test.
 - All versions are in `gradle/libs.versions.toml`. Never hardcode a version in a build file.
-- **Current state:** the repo still has the template's single `:shared` module. Migrate it to `:composeApp` + `:build-logic` + the layout above when the first feature starts. Do this in its own commit, and confirm with us first.
+- Packages follow the module path: `:feature:carlist:presentation` → `com.hasancbngl.carreminderapp.feature.carlist.presentation`. Each module's `Res` class is `<module package>.generated.resources`.
+- Apply a convention plugin per module and never configure KMP/Android by hand:
+
+  | Module | Plugins |
+  |---|---|
+  | `core:domain`, `core:data`, feature `domain` and `data` | `convention.kmp.library` |
+  | `core:database` | `convention.kmp.library` + `convention.room` |
+  | `core:presentation`, `core:designsystem` | `convention.cmp.library` |
+  | feature `presentation` | `convention.cmp.feature` |
+  | `:composeApp` | `convention.cmp.application` |
+  | `:androidApp` | `convention.android.application.compose` |
+- Project-wide utilities already exist. Reuse them, don't redefine them:
+  - `core.domain.util`: `Result`, `EmptyResult`, `map`/`onSuccess`/`onFailure`/`asEmptyResult`, `Error`, `DataError.Local`
+  - `core.presentation.util`: `UiText`, `ObserveAsEvents`, `DataError.toUiText()`
+- Wiring: register every new Koin module in `composeApp/…/app/di/InitKoin.kt`. Add nav graphs in `composeApp/…/app/navigation/AppNavHost.kt`, which currently has a blank placeholder start route.
 
 ## 4. Skill map
 
@@ -92,7 +108,7 @@ The skills sometimes mention other skills that are **not** in this repo: `kmp-in
 
 | Concern | Choice |
 |---|---|
-| Language / platform | Kotlin Multiplatform; targets Android + iOS (`iosArm64`, `iosSimulatorArm64`, `iosX64`) |
+| Language / platform | Kotlin Multiplatform; targets Android + iOS (`iosArm64`, `iosSimulatorArm64`; no `iosX64`, Compose Multiplatform 1.13 no longer publishes it) |
 | UI | Compose Multiplatform, Material 3 as the base of designsystem components |
 | Build | Gradle 9, `com.android.kotlin.multiplatform.library`, convention plugins in `:build-logic`, version catalog, Android core library desugaring |
 | Presentation | MVI; JetBrains `lifecycle-viewmodel`, `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-savedstate`, `savedstate` (never the Android-only `androidx.lifecycle:*-compose` in `commonMain`) |

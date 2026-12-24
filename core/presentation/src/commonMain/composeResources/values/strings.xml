@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DRAFT copy: not in design/system yet, waiting for review. -->
+    <string name="error_disk_full">Your device storage is full. Free up some space and try again.</string>
+    <string name="error_not_found">We couldn’t find that item. It may have been deleted.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+</resources>
