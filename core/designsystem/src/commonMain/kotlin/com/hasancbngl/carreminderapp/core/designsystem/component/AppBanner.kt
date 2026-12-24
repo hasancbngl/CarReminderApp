@@ -148,3 +148,13 @@ private fun BannersDarkPreview() = PreviewContainer(darkTheme = true) {
     }
     AppBanner(AppIcons.Alert, "2 items are overdue.", "Vehicle inspection was due 5 days ago.", tone = BannerTone.Error)
 }
+
+@Preview(name = "Form error · font scale 2x", widthDp = 360) @Composable
+private fun BannerFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    AppBanner(AppIcons.Alert, "Check 3 fields.", "Fix the fields marked in red to save.", tone = BannerTone.Error)
+}
+
+@Preview(name = "Form error", widthDp = 360) @Composable
+private fun BannerFormErrorPreview() = PreviewContainer {
+    AppBanner(AppIcons.Alert, "Check 3 fields.", "Fix the fields marked in red to save.", tone = BannerTone.Error)
+}

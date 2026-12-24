@@ -1,5 +1,9 @@
 package com.hasancbngl.carreminderapp.core.designsystem.component
 
+import com.hasancbngl.carreminderapp.core.designsystem.theme.AppTheme
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -255,4 +259,37 @@ private fun SizesPreview() {
             fullWidth = true,
         )
     }
+}
+
+@Preview(name = "Text · dark") @Composable
+private fun TextDarkPreview() = VariantStates(AppButtonVariant.Text, "Done", darkTheme = true)
+
+@Preview(name = "Danger text · dark") @Composable
+private fun DangerTextDarkPreview() = VariantStates(AppButtonVariant.DangerText, "Delete", darkTheme = true)
+
+@Preview(name = "Danger outlined") @Composable
+private fun DangerOutlinedPreview() = VariantStates(AppButtonVariant.DangerOutlined, "Delete car")
+
+@Preview(name = "Danger outlined · dark") @Composable
+private fun DangerOutlinedDarkPreview() = VariantStates(AppButtonVariant.DangerOutlined, "Delete car", darkTheme = true)
+
+@Preview(name = "Text inherit · on warning banner colour") @Composable
+private fun TextInheritPreview() = PreviewContainer {
+    Surface(color = AppTheme.colors.statusSoonContainer, contentColor = AppTheme.colors.statusSoonOn, shape = AppTheme.shapes.lg) {
+        Column(Modifier.padding(8.dp)) {
+            AppButton(text = "Update km", onClick = {}, variant = AppButtonVariant.TextInherit)
+            AppButton(text = "Update km", onClick = {}, variant = AppButtonVariant.TextInherit, enabled = false)
+        }
+    }
+}
+
+@Preview(name = "Long label truncates", widthDp = 200) @Composable
+private fun LongLabelPreview() = PreviewContainer {
+    AppButton(text = "Save changes to this car and its reminders", onClick = {}, fullWidth = true)
+}
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun FontScalePreview() = PreviewContainer(fontScale = 2f) {
+    AppButton(text = "Save car", onClick = {}, size = AppButtonSize.Large, fullWidth = true)
+    AppButton(text = "View history", onClick = {}, variant = AppButtonVariant.Outlined, leadingIcon = AppIcons.History)
 }

@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -27,6 +30,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
@@ -41,6 +46,9 @@ import com.hasancbngl.carreminderapp.core.designsystem.theme.tabularNums
  * Outlined text field with the label above the box (Components · Text fields).
  * Pass [errorText] to show the error state; it replaces [helperText].
  * Show errors only after the user leaves the field or taps Save, never while typing.
+ *
+ * Km fields: [keyboardType] = Number, [suffix] = "km", and an [outputTransformation] that adds
+ * thousands separators per language. Plate: [capitalization] = Characters. Notes: [multiline].
  */
 @Composable
 fun AppTextField(
@@ -56,6 +64,11 @@ fun AppTextField(
     enabled: Boolean = true,
     readOnly: Boolean = false,
     multiline: Boolean = false,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    imeAction: ImeAction = ImeAction.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
 ) {
     val isError = errorText != null
     val interactionSource = remember { MutableInteractionSource() }
@@ -76,8 +89,15 @@ fun AppTextField(
             enabled = enabled,
             readOnly = readOnly,
             textStyle = fieldTextStyle(),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            lineLimits = if (multiline) TextFieldLineLimits.MultiLine(minHeightInLines = 3) else TextFieldLineLimits.SingleLine,
+            inputTransformation = inputTransformation,
+            keyboardOptions = KeyboardOptions(
+                capitalization = capitalization,
+                keyboardType = keyboardType,
+                imeAction = imeAction,
+            ),
+            onKeyboardAction = onKeyboardAction,
+            lineLimits = if (multiline) TextFieldLineLimits.MultiLine(minHeightInLines = 2) else TextFieldLineLimits.SingleLine,
+            outputTransformation = outputTransformation,
             interactionSource = interactionSource,
             cursorBrush = SolidColor(if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary),
             decorator = { innerTextField ->
@@ -169,14 +189,15 @@ fun AppDateField(
     }
 }
 
+/** Label above, content, helper or error below (`.field`). Shared by every labelled input. */
 @Composable
-private fun FieldFrame(
+internal fun FieldFrame(
     label: String,
     required: Boolean,
     supportingText: String?,
     isError: Boolean,
     enabled: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     box: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -298,6 +319,18 @@ private fun EmptyPreview() = PreviewContainer {
     AppTextField(rememberTextFieldState(), label = "Plate", required = true, placeholder = "34 ABC 123")
 }
 
+@Preview(name = "Plate · uppercase keyboard", widthDp = 360) @Composable
+private fun PlatePreview() = PreviewContainer {
+    AppTextField(
+        rememberTextFieldState("34 ABC 12"),
+        label = "Plate",
+        required = true,
+        placeholder = "34 ABC 123",
+        capitalization = KeyboardCapitalization.Characters,
+        helperText = "Focused · 2 dp primary border",
+    )
+}
+
 @Preview(name = "Filled", widthDp = 360) @Composable
 private fun FilledPreview() = PreviewContainer {
     AppTextField(rememberTextFieldState("Fiat Egea 2021"), label = "Name or model", required = true)
@@ -354,4 +387,16 @@ private fun MultilinePreview() = PreviewContainer {
 @Preview(name = "Long label wraps · dark", widthDp = 320) @Composable
 private fun LongLabelDarkPreview() = PreviewContainer(darkTheme = true) {
     AppTextField(rememberTextFieldState("06 ÇĞŞ 482"), label = "Compulsory traffic insurance end date and policy number", required = true)
+}
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun FieldFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    AppTextField(
+        rememberTextFieldState("93,400"),
+        label = "Current km",
+        required = true,
+        suffix = "km",
+        errorText = "Can't be lower than your last entry (93,400 km)",
+        keyboardType = KeyboardType.Number,
+    )
 }

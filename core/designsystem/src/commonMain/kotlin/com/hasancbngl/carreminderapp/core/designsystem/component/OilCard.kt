@@ -100,3 +100,8 @@ private fun OilOverduePreview() = PreviewContainer {
 private fun OilDarkPreview() = PreviewContainer(darkTheme = true) {
     OilCard("Oil change", ItemStatus.DueSoon, "~2 weeks · around 2 Jan 2027", "12 days", 0.94f, "94% of oil interval used", "9,400 / 10,000 km since last change", "Mark done", onMarkDoneClick = {})
 }
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun OilFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    OilCard("Oil change", ItemStatus.DueSoon, "~2 weeks · around 2 Jan 2027", "12 days", 0.94f, "94% of oil interval used", "9,400 / 10,000 km since last change", "Mark done", onMarkDoneClick = {})
+}

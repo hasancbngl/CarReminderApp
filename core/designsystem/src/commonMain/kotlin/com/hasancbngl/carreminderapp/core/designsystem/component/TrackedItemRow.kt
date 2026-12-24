@@ -75,3 +75,10 @@ private fun RowOverdueNarrowPreview() = PreviewContainer {
         TrackedItemRow(TrackedItemKind.Inspection, ItemStatus.Overdue, "Vehicle inspection", "Was due 16 Dec 2026", "Done", onActionClick = {}, chipText = "5 days overdue")
     }
 }
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun RowFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    AppCard {
+        TrackedItemRow(TrackedItemKind.Inspection, ItemStatus.Overdue, "Vehicle inspection", "Was due 16 Dec 2026", "Done", onActionClick = {}, chipText = "5 days overdue")
+    }
+}

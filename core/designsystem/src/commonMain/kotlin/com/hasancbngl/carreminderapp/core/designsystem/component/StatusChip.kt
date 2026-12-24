@@ -106,3 +106,9 @@ private fun StatusChipsPreview() = PreviewContainer { AllChips() }
 
 @Preview(name = "Status chips · dark") @Composable
 private fun StatusChipsDarkPreview() = PreviewContainer(darkTheme = true) { AllChips() }
+
+@Preview(name = "Font scale 2x") @Composable
+private fun StatusChipFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    StatusChip("5 days overdue", ItemStatus.Overdue)
+    DoneChip("Paid")
+}

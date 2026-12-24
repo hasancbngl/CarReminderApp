@@ -117,3 +117,10 @@ private fun EmptyDarkPreview() = PreviewContainer(darkTheme = true) {
         }
     }
 }
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun EmptyFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    EmptyState(icon = AppIcons.Receipt, title = "No MTV records", body = "Nothing matches this filter.") {
+        AppButton("Show all", onClick = {}, variant = AppButtonVariant.Text)
+    }
+}

@@ -30,17 +30,21 @@ fun SectionHeader(
     )
 }
 
-/** Month heading in History (“December 2026”). */
+/**
+ * Month heading in History (“December 2026”). On the History screen it sits above each month's
+ * card (4 dp inset); set [insideCard] when it is drawn inside the card (16 dp inset).
+ */
 @Composable
 fun HistoryMonthHeader(
     text: String,
     modifier: Modifier = Modifier,
+    insideCard: Boolean = false,
 ) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = if (insideCard) 16.dp else 4.dp, end = 4.dp, top = 16.dp, bottom = 8.dp),
     )
 }
 
@@ -62,4 +66,9 @@ private fun HeadersDarkPreview() = PreviewContainer(darkTheme = true) {
     SectionHeader("Current km")
     HistoryMonthHeader("December 2026")
     AppDivider()
+}
+
+@Preview(name = "History month · outside card") @Composable
+private fun MonthOutsidePreview() = PreviewContainer {
+    HistoryMonthHeader("December 2026")
 }

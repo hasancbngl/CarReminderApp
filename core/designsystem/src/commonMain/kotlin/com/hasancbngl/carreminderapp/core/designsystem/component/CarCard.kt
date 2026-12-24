@@ -131,3 +131,11 @@ private fun CarCardDarkPreview() = PreviewContainer(darkTheme = true) {
         onClick = {}, nudgeText = "Km last updated 20 days ago",
     )
 }
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun CarCardFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    CarCard(
+        "34 ABC 123", "Fiat Egea 2021", TrackedItemKind.Oil, ItemStatus.DueSoon, "Oil change", "~2 Jan · 9,400 / 10,000 km", "12 days",
+        onClick = {}, nudgeText = "Km last updated 20 days ago",
+    )
+}

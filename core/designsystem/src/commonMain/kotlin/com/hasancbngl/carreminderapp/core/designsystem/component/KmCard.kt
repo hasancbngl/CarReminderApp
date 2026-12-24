@@ -69,3 +69,8 @@ private fun KmFreshDarkPreview() = PreviewContainer(darkTheme = true) {
 private fun KmStaleDarkPreview() = PreviewContainer(darkTheme = true) {
     KmCard("Current km", "93,400 km", "Last updated 20 days ago. What's your km now?", "Update km", onUpdateClick = {}, stale = true)
 }
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun KmFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    KmCard("Current km", "93,400 km", "Last updated 20 days ago. What's your km now?", "Update km", onUpdateClick = {}, stale = true)
+}

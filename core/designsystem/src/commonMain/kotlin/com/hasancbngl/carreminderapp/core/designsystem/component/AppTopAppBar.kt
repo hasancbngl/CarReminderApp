@@ -179,3 +179,21 @@ private fun DetailBarDarkPreview() = PreviewContainer(darkTheme = true) {
         AppIconButton(AppIcons.Edit, "Edit car", onClick = {})
     }
 }
+
+@Preview(name = "History · title + subtitle", widthDp = 360) @Composable
+private fun HistoryBarPreview() = PreviewContainer {
+    AppTopAppBar(title = "History", subtitle = "34 ABC 123 · Fiat Egea 2021", onNavigateBack = {}, backContentDescription = "Back")
+}
+
+@Preview(name = "Settings · title only", widthDp = 360) @Composable
+private fun SettingsBarPreview() = PreviewContainer {
+    AppTopAppBar(title = "Settings", onNavigateBack = {}, backContentDescription = "Back")
+}
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun BarFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    AppTopAppBar(title = "34 ABC 123", subtitle = "Fiat Egea 2021", titleIsPlate = true, onNavigateBack = {}, backContentDescription = "Back") {
+        AppIconButton(AppIcons.History, "History", onClick = {})
+        AppIconButton(AppIcons.Edit, "Edit car", onClick = {})
+    }
+}

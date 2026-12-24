@@ -67,7 +67,7 @@ fun HistoryItem(
 @Composable
 private fun HistorySample(darkTheme: Boolean) = PreviewContainer(darkTheme = darkTheme) {
     AppCard {
-        HistoryMonthHeader("December 2026")
+        HistoryMonthHeader("December 2026", insideCard = true)
         HistoryItem(
             TrackedItemKind.Oil, "Oil change", "18 Dec 2026 · 84,000 km", "Edit Oil change record", onEditClick = {},
             note = "Shell Helix 5W-30 at Usta Garage, 2,450 TL",
@@ -75,7 +75,7 @@ private fun HistorySample(darkTheme: Boolean) = PreviewContainer(darkTheme = dar
         AppDivider()
         HistoryItem(TrackedItemKind.Mtv, "MTV (July)", "28 Jul 2026", "Edit MTV (July) record", onEditClick = {})
         AppDivider()
-        HistoryMonthHeader("March 2026")
+        HistoryMonthHeader("March 2026", insideCard = true)
         HistoryItem(TrackedItemKind.Insurance, "Insurance", "10 Mar 2026", "Edit Insurance record", onEditClick = {}, note = "Allianz, 8,900 TL")
     }
 }
@@ -91,5 +91,13 @@ private fun HistoryLongNotePreview() = PreviewContainer {
     HistoryItem(
         TrackedItemKind.Oil, "Oil change", "18 Dec 2026 · 84,000 km", "Edit Oil change record", onEditClick = {},
         note = "Shell Helix 5W-30 at Usta Garage, oil filter and air filter replaced, cabin filter next time, 2,450 TL",
+    )
+}
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun HistoryFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    HistoryItem(
+        TrackedItemKind.Oil, "Oil change", "18 Dec 2026 · 84,000 km", "Edit Oil change record", onEditClick = {},
+        note = "Shell Helix 5W-30 at Usta Garage, 2,450 TL",
     )
 }

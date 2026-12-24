@@ -28,7 +28,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.hasancbngl.carreminderapp.core.designsystem.icon.AppIcons
+import com.hasancbngl.carreminderapp.core.designsystem.icon.TrackedItemKind
+import kotlinx.datetime.LocalDate
 import com.hasancbngl.carreminderapp.core.designsystem.theme.AppTheme
 
 /**
@@ -78,7 +82,7 @@ private fun SheetDragHandle() {
     }
 }
 
-/** Sheet title row: 40 dp tonal icon circle, title and subtitle (“Update km” · “34 ABC 123 · Fiat Egea 2021”). */
+/** Sheet title row with the 40 dp tonal km circle (“Update km” · “34 ABC 123 · Fiat Egea 2021”). */
 @Composable
 fun AppSheetHeader(
     icon: ImageVector,
@@ -86,17 +90,46 @@ fun AppSheetHeader(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    SheetHeaderRow(title = title, subtitle = subtitle, modifier = modifier) {
         TonalCircleIcon(
             icon = icon,
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.primary,
             size = StatusIconSize.Large,
         )
+    }
+}
+
+/**
+ * Sheet title row with the tracked item's 40 dp status circle: Mark done (item status)
+ * and Edit record ([ItemStatus.Ok]).
+ */
+@Composable
+fun AppSheetHeader(
+    kind: TrackedItemKind,
+    status: ItemStatus,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+) {
+    SheetHeaderRow(title = title, subtitle = subtitle, modifier = modifier) {
+        StatusIcon(kind = kind, status = status, size = StatusIconSize.Large)
+    }
+}
+
+@Composable
+private fun SheetHeaderRow(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier,
+    leading: @Composable () -> Unit,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        leading()
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleLarge)
             if (subtitle != null) {
@@ -110,17 +143,27 @@ fun AppSheetHeader(
     }
 }
 
-/** End-aligned sheet actions, 8 dp apart, with the 32 dp bottom padding. */
+/**
+ * End-aligned sheet actions, 8 dp apart, with the 32 dp bottom padding.
+ * [leading] sits at the start (Edit record's “Delete”), pushing the rest to the end.
+ */
 @Composable
 fun AppSheetActions(
     modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
         modifier = modifier.fillMaxWidth().padding(bottom = 32.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        content = content,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leading?.invoke()
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            content = content,
+        )
+    }
 }
 
 // Previews render the sheet's content statically: a ModalBottomSheet is a popup and doesn't show in previews.
@@ -151,6 +194,81 @@ private fun KmSheetSample(darkTheme: Boolean, error: Boolean) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SheetSurface(darkTheme: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    AppTheme(darkTheme = darkTheme) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                SheetDragHandle()
+                SheetBody(content)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarkDoneSample(darkTheme: Boolean) = SheetSurface(darkTheme) {
+    AppSheetHeader(TrackedItemKind.Oil, ItemStatus.DueSoon, title = "Mark oil change done", subtitle = "34 ABC 123 · Fiat Egea 2021")
+    AppDatePickerField(
+        label = "Done date",
+        date = LocalDate(2026, 12, 21),
+        dateText = "21 Dec 2026",
+        pickerStartDate = LocalDate(2026, 12, 21),
+        onDateChange = {},
+    )
+    AppTextField(
+        rememberTextFieldState("93,400"),
+        label = "Km at oil change",
+        suffix = "km",
+        keyboardType = KeyboardType.Number,
+        helperText = "Defaults to your current km",
+    )
+    AppTextField(rememberTextFieldState(), label = "Note (optional)", placeholder = "Garage, oil brand, cost…", multiline = true)
+    AppInfoBox(
+        text = buildAnnotatedString {
+            append("Next oil change at ")
+            withStyle(InfoBoxEmphasis) { append("103,400 km") }
+            append(" or by ")
+            withStyle(InfoBoxEmphasis) { append("21 Dec 2027") }
+            append(", whichever comes first.")
+        },
+    )
+    AppSheetActions {
+        AppButton("Cancel", onClick = {}, variant = AppButtonVariant.Text)
+        AppButton("Save", onClick = {})
+    }
+}
+
+@Preview(name = "Mark done sheet", widthDp = 360) @Composable
+private fun MarkDonePreview() = MarkDoneSample(darkTheme = false)
+
+@Preview(name = "Mark done sheet · dark", widthDp = 360) @Composable
+private fun MarkDoneDarkPreview() = MarkDoneSample(darkTheme = true)
+
+@Preview(name = "Edit record sheet · leading delete", widthDp = 360) @Composable
+private fun EditRecordPreview() = SheetSurface(darkTheme = false) {
+    AppSheetHeader(TrackedItemKind.Insurance, ItemStatus.Ok, title = "Edit record", subtitle = "Insurance · 34 ABC 123")
+    AppDatePickerField(
+        label = "Date",
+        date = LocalDate(2026, 3, 10),
+        dateText = "10 Mar 2026",
+        pickerStartDate = LocalDate(2026, 12, 21),
+        onDateChange = {},
+    )
+    AppTextField(rememberTextFieldState(), label = "Km (optional)", suffix = "km", keyboardType = KeyboardType.Number)
+    AppTextField(rememberTextFieldState("Allianz, 8,900 TL"), label = "Note (optional)", multiline = true)
+    AppSupportingText("Editing or deleting a record doesn't change due dates. To fix a due date, edit the car.")
+    AppSheetActions(
+        leading = { AppButton("Delete", onClick = {}, variant = AppButtonVariant.DangerText, leadingIcon = AppIcons.Trash) },
+    ) {
+        AppButton("Cancel", onClick = {}, variant = AppButtonVariant.Text)
+        AppButton("Save", onClick = {})
     }
 }
 

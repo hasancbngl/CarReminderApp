@@ -12,6 +12,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -20,11 +24,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hasancbngl.carreminderapp.core.designsystem.icon.AppIcons
+import com.hasancbngl.carreminderapp.core.designsystem.picker.AppTimePickerDialog
+import kotlinx.datetime.LocalTime
 
 /**
  * Settings row: leading icon, title, subtitle and an optional [trailing] slot
- * ([SettingsChevron] or [SettingsValue]). Tappable when [onClick] is set: the “Notification time”
- * row opens [com.hasancbngl.carreminderapp.core.designsystem.picker.AppTimePickerDialog].
+ * ([SettingsChevron] or [SettingsValue]). Tappable when [onClick] is set. For the notification
+ * time use [SettingsTimeRow], which opens the time picker.
  */
 @Composable
 fun SettingsRow(
@@ -84,14 +90,51 @@ fun SettingsValue(text: String) {
     )
 }
 
+/**
+ * “Notification time” row: shows [timeText] (“10:00”) and opens the system time picker on tap.
+ * [onTimeChange] fires on OK / Done; Cancel leaves the time unchanged.
+ */
+@Composable
+fun SettingsTimeRow(
+    title: String,
+    time: LocalTime,
+    timeText: String,
+    onTimeChange: (LocalTime) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector = AppIcons.Clock,
+) {
+    var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    SettingsRow(
+        icon = icon,
+        title = title,
+        modifier = modifier,
+        subtitle = subtitle,
+        onClick = { pickerOpen = true },
+        trailing = { SettingsValue(timeText) },
+    )
+    if (pickerOpen) {
+        AppTimePickerDialog(
+            initialTime = time,
+            onTimeSelected = {
+                pickerOpen = false
+                onTimeChange(it)
+            },
+            onDismissRequest = { pickerOpen = false },
+        )
+    }
+}
+
 @Composable
 private fun SettingsSample(darkTheme: Boolean) = PreviewContainer(darkTheme = darkTheme) {
     AppCard {
         SettingsRow(AppIcons.Globe, "Language", subtitle = "Device (English)", onClick = {}) { SettingsChevron() }
         AppDivider()
-        SettingsRow(AppIcons.Clock, "Notification time", subtitle = "Reminders fire at this time", onClick = {}) { SettingsValue("10:00") }
+        SettingsTimeRow("Notification time", time = LocalTime(10, 0), timeText = "10:00", onTimeChange = {}, subtitle = "Reminders fire at this time")
         AppDivider()
-        SettingsRow(AppIcons.Info, "About", subtitle = "Version 1.0.0", onClick = {}) { SettingsChevron() }
+        SettingsRow(AppIcons.Calendar, "Schedule", subtitle = "14, 7 and 3 days before each due date · oil alert at 90% of the interval · km prompt every 14 days")
+        AppDivider()
+        SettingsRow(AppIcons.Info, "Car Reminder", subtitle = "Version 1.0.0 · All data stays on this phone. No account, no sync")
     }
 }
 
@@ -104,4 +147,11 @@ private fun SettingsDarkPreview() = SettingsSample(darkTheme = true)
 @Preview(name = "Title only, no trailing", widthDp = 360) @Composable
 private fun SettingsTitleOnlyPreview() = PreviewContainer {
     AppCard { SettingsRow(AppIcons.Info, "About") }
+}
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun SettingsFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    AppCard {
+        SettingsTimeRow("Notification time", time = LocalTime(10, 0), timeText = "10:00", onTimeChange = {}, subtitle = "Reminders fire at this time")
+    }
 }

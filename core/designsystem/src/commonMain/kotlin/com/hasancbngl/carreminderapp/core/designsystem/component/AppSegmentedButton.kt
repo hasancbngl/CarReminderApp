@@ -17,7 +17,8 @@ import com.hasancbngl.carreminderapp.core.designsystem.icon.AppIcons
 
 /**
  * Full-width single-choice segmented button (inspection interval, language override).
- * [disabledIndices] marks options that can't be picked.
+ * [disabledIndices] marks options that can't be picked. With a [label] it sits under a field
+ * label like a text field (“Inspection interval *”); without one it stands alone (Settings · Language).
  */
 @Composable
 fun AppSegmentedButtonRow(
@@ -26,6 +27,32 @@ fun AppSegmentedButtonRow(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     disabledIndices: Set<Int> = emptySet(),
+    label: String? = null,
+    required: Boolean = false,
+) {
+    if (label == null) {
+        SegmentedRow(options, selectedIndex, onSelect, disabledIndices, modifier)
+    } else {
+        FieldFrame(
+            label = label,
+            required = required,
+            supportingText = null,
+            isError = false,
+            enabled = true,
+            modifier = modifier,
+        ) {
+            SegmentedRow(options, selectedIndex, onSelect, disabledIndices, Modifier)
+        }
+    }
+}
+
+@Composable
+private fun SegmentedRow(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    disabledIndices: Set<Int>,
+    modifier: Modifier,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         options.forEachIndexed { index, label ->
@@ -58,9 +85,9 @@ fun AppSegmentedButtonRow(
     }
 }
 
-@Preview(name = "Inspection interval", widthDp = 360) @Composable
+@Preview(name = "Inspection interval · labelled", widthDp = 360) @Composable
 private fun IntervalPreview() = PreviewContainer {
-    AppSegmentedButtonRow(listOf("1 year", "2 years"), selectedIndex = 1, onSelect = {})
+    AppSegmentedButtonRow(listOf("1 year", "2 years"), selectedIndex = 1, onSelect = {}, label = "Inspection interval", required = true)
 }
 
 @Preview(name = "Language · 3 options", widthDp = 360) @Composable

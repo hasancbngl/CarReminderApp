@@ -94,3 +94,11 @@ private fun ChipUnselectedPreview() = PreviewContainer { AppFilterChip("Insuranc
 
 @Preview(name = "Disabled") @Composable
 private fun ChipDisabledPreview() = PreviewContainer { AppFilterChip("Kasko", selected = false, onClick = {}, enabled = false) }
+
+@Preview(name = "Font scale 2x", widthDp = 360) @Composable
+private fun ChipFontScalePreview() = PreviewContainer(fontScale = 2f) {
+    AppFilterChipRow {
+        AppFilterChip("All", selected = true, onClick = {})
+        AppFilterChip("Vehicle inspection", selected = false, onClick = {})
+    }
+}
