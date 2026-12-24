@@ -134,7 +134,9 @@
 
   function loadScenario(key) {
     const sc = SCENARIOS[key];
-    S.scenario = key; S.cars = sc.cars(); S.notif = sc.notif; S.nav = [{ s: 'list' }]; S.overlay = null; S.snack = null; S.histFilter = 'all';
+    S.scenario = key; S.cars = sc.cars(); S.notif = sc.notif; S.nav = [{ s: 'list' }]; S.snack = null; S.histFilter = 'all';
+    // First launch: ask for notifications right away, before anything else.
+    S.overlay = S.notif === null ? { type: 'rationale' } : null;
     render();
   }
   function go(entry) { S.nav.push(entry); S.overlay = null; render(true); }
@@ -533,11 +535,9 @@
     }
     const car = Object.assign({ id: 'c' + Date.now(), mtvNext: nextMtv(TODAY), kmEntries: [{ date: TODAY_ISO, km: ck }], history: [] }, data);
     if (data.oilLastDate !== TODAY_ISO && data.oilLastKm < ck) car.kmEntries.unshift({ date: data.oilLastDate, km: data.oilLastKm });
-    const first = S.cars.length === 0;
     S.cars.push(car);
     S.nav = [{ s: 'list' }];
     snack(`${car.plate} added`);
-    if (first && S.notif === null) S.overlay = { type: 'rationale' };
     render(true);
   }
 

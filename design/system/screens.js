@@ -19,7 +19,9 @@
     ['type', '#pf-oilLastKm', '84,000'], ['type', '#pf-oilLastDate', '2026-09-01'],
     ['type', '#pf-currentKm', '89,400'],
   ];
-  const addFirstCar = [['scen', 'empty'], ['act', '[data-act="add-car"]'], ...fillForm('34 ABC 123', 'Fiat Egea 2021'), ['act', '.appbar [data-act="save-car"]']];
+  // First launch opens the notification rationale; answer it to reach the app underneath.
+  const firstLaunch = [['scen', 'empty']];
+  const emptyApp = [...firstLaunch, ['act', '[data-act="os-prompt"]'], ['act', '[data-act="notif-deny"]']];
 
   const GROUPS = [
     { id: 'list', title: 'Car list', note: 'Home screen. Each car shows its most urgent item. Cars are sorted overdue first, then by days left.', screens: [
@@ -28,7 +30,7 @@
       { t: 'Needs attention', n: 'Overdue insurance, km limit reached', s: [['scen', 'attention']] },
       { t: 'Stale km nudge', n: 'Last km entry over 14 days old', s: [['scen', 'stale']] },
       { t: 'Car added', n: 'Back on the list with a snackbar', s: [['scen', 'mixed'], ['act', '[data-act="add-car"]'], ...fillForm('41 KCL 305', 'Hyundai i20 2022'), ['act', '.appbar [data-act="save-car"]']] },
-      { t: 'First launch', n: 'Empty state, no cars yet', s: [['scen', 'empty']] },
+      { t: 'First launch', n: 'Empty state, no cars yet (after the permission prompt)', s: emptyApp },
     ] },
     { id: 'add', title: 'Add car', note: 'Every field from “Data per car” in the spec, in six sections. Errors show after Save is tapped.', screens: [
       { t: 'Empty form', n: 'Defaults filled in: 10,000 km, 12 months, today, 2 years', s: [['jump', 'Add car · empty form']] },
@@ -36,13 +38,13 @@
       { t: 'Kasko switched on', n: 'Kasko end date appears and is required', s: [['jump', 'Add car · empty form'], ['act', '[data-toggle="kaskoOn"]']] },
       { t: 'Validation errors', n: 'Banner and red fields after tapping Save', s: [['jump', 'Add car · validation errors']] },
       { t: 'Validation errors · full length', n: 'Every error message', s: [['jump', 'Add car · validation errors']], h: 'auto' },
-      { t: 'Filled in · full length', n: 'Ready to save', s: [['scen', 'empty'], ['act', '[data-act="add-car"]'], ...fillForm('34 ABC 123', 'Fiat Egea 2021')], h: 'auto' },
+      { t: 'Filled in · full length', n: 'Ready to save', s: [...emptyApp, ['act', '[data-act="add-car"]'], ...fillForm('34 ABC 123', 'Fiat Egea 2021')], h: 'auto' },
     ] },
-    { id: 'perm', title: 'Notification permission', note: 'Asked once, right after the first car is saved (spec: Reminders).', screens: [
-      { t: 'Rationale dialog', n: 'App dialog, shown before the system prompt', s: addFirstCar },
-      { t: 'System prompt · iOS', n: 'UNUserNotificationCenter', s: [...addFirstCar, ['act', '[data-act="os-prompt"]']], platform: 'ios' },
-      { t: 'System prompt · Android 13+', n: 'POST_NOTIFICATIONS', s: [...addFirstCar, ['act', '[data-act="os-prompt"]']], platform: 'android' },
-      { t: 'Reminders on', n: 'After “Allow”', s: [...addFirstCar, ['act', '[data-act="os-prompt"]'], ['act', '[data-act="notif-allow"]']] },
+    { id: 'perm', title: 'Notification permission', note: 'Asked once, on first launch, before the car list. Notifications are always on: there is no off-state UI.', screens: [
+      { t: 'Rationale dialog', n: 'First launch, shown before the system prompt', s: firstLaunch },
+      { t: 'System prompt · iOS', n: 'UNUserNotificationCenter', s: [...firstLaunch, ['act', '[data-act="os-prompt"]']], platform: 'ios' },
+      { t: 'System prompt · Android 13+', n: 'POST_NOTIFICATIONS', s: [...firstLaunch, ['act', '[data-act="os-prompt"]']], platform: 'android' },
+      { t: 'Reminders on', n: 'After “Allow”, on the empty car list', s: [...firstLaunch, ['act', '[data-act="os-prompt"]'], ['act', '[data-act="notif-allow"]']] },
     ] },
     { id: 'detail', title: 'Car detail', note: 'Km card, oil card with the estimate, then the other items sorted by urgency.', screens: [
       { t: 'Normal', n: 'Fiat Egea: oil due soon, everything else OK', s: [['jump', 'Car detail']] },
