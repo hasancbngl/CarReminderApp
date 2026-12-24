@@ -169,7 +169,6 @@
     return `<div class="appbar-large"><h2>My cars</h2><button class="icon-btn sl" data-act="settings" aria-label="Settings">${icon('gear')}</button></div>
       <div class="scroll" style="padding: 0 16px 96px; display: flex; flex-direction: column; gap: 12px">
         <p class="t-body-m" style="margin: 0 0 4px; color: var(--on-surface-variant)">${esc(summary)}</p>
-        ${S.notif === false ? `<div class="banner">${icon('bell')}<div class="body"><span><b>Reminders are off.</b> Turn on notifications to hear about due dates 14, 7 and 3 days ahead.</span><div class="acts"><button class="btn btn-tonal sl" data-act="rationale">Turn on</button></div></div></div>` : ''}
         ${cars.map((c) => { const u = mostUrgent(c); return window.UI.carCard({ plate: c.plate, name: c.name, status: u.status, kind: u.kind, title: u.title, sub: u.sub, chip: u.chip, nudge: isStale(c) ? `Km last updated ${ago(D(lastEntry(c).date))}` : '', attrs: `data-act="open-car" data-id="${c.id}"` }); }).join('')}
       </div>
       <button class="fab sl proto-fab" data-act="add-car" style="bottom: ${S.platform === 'ios' ? 50 : 40}px">${icon('plus')}Add car</button>`;
@@ -347,8 +346,7 @@
         </div>
         <div class="sec-h">Reminders</div>
         <div class="card">
-          <div class="set-row"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="txt"><b>Notifications</b><span>${S.notif ? 'Allowed' : S.notif === false ? 'Off. Reminders will not fire' : 'Not asked yet'}</span></span>${S.notif ? `<span class="status ok">On</span>` : `<button class="btn btn-tonal sl" data-act="rationale">Turn on</button>`}</div>
-          <div class="set-row"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="txt"><b><label for="pf-time">Notification time</label></b><span>Reminders fire at this time</span></span><input id="pf-time" type="time" data-setting="time" value="${st.time}" style="font: 400 15px var(--font-sans); color: var(--on-surface); background: var(--surface-container); border: 0; border-radius: 8px; padding: 8px 10px"></div>
+          <label class="set-row sl" style="position: relative"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="txt"><b>Notification time</b><span>Reminders fire at this time</span></span><span class="val">${st.time}</span><input id="pf-time" type="time" data-setting="time" value="${st.time}" aria-label="Notification time" onclick="try { this.showPicker(); } catch (e) {}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></label>
           <div class="set-row"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="txt"><b>Schedule</b><span>14, 7 and 3 days before each due date · oil alert at 90% of the interval · km prompt every 14 days</span></span></div>
         </div>
         <div class="sec-h">About</div>
@@ -619,6 +617,7 @@
   });
   root.addEventListener('change', (ev) => {
     const el = ev.target, t = top();
+    if (el.dataset.setting) { render(); return; }
     if (el.dataset.toggle && t.s === 'form') { t.values[el.dataset.toggle] = el.checked; render(); }
     if (t.s === 'form' && el.dataset.field && t.submitted) render();
   });
@@ -653,7 +652,6 @@
   const JUMPS = [
     ['Car list', () => { ensureCars(); S.nav = [{ s: 'list' }]; S.overlay = null; render(true); }],
     ['Car list · empty', () => { loadScenario('empty'); markScenario(); }],
-    ['Car list · reminders off', () => { ensureCars(); S.notif = false; S.nav = [{ s: 'list' }]; S.overlay = null; render(true); }],
     ['Add car · empty form', () => { S.nav = [{ s: 'list' }, { s: 'form', mode: 'add', values: blankForm(), errors: {}, submitted: false }]; S.overlay = null; render(true); }],
     ['Add car · validation errors', () => { const v = blankForm(); v.plate = '34 AB'; v.currentKm = '80,000'; v.oilLastKm = '84,000'; v.kaskoOn = true; S.nav = [{ s: 'list' }, { s: 'form', mode: 'add', values: v, errors: {}, submitted: false }]; S.overlay = null; saveCar(); }],
     ['Edit car', () => { ensureCars(); const c = fiat(); S.nav = [{ s: 'list' }, { s: 'detail', carId: c.id }, { s: 'form', mode: 'edit', carId: c.id, values: formFromCar(c), errors: {}, submitted: false }]; S.overlay = null; render(true); }],

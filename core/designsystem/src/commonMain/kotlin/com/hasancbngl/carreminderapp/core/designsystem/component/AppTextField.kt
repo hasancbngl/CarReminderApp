@@ -100,7 +100,8 @@ fun AppTextField(
 
 /**
  * Date field: looks like [AppTextField], shows [value] (already formatted per language)
- * and calls [onClick] so the caller can open a date picker.
+ * and calls [onClick]; the caller then shows
+ * [com.hasancbngl.carreminderapp.core.designsystem.picker.AppDatePickerDialog].
  */
 @Composable
 fun AppDateField(

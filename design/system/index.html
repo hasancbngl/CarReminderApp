@@ -199,6 +199,7 @@
   <a href="#c-switch">Switch</a>
   <h4>Input</h4>
   <a href="#c-fields">Text fields</a>
+  <a href="#c-pickers">Date &amp; time pickers</a>
   <h4>Display</h4>
   <a href="#c-status">Status chip</a>
   <a href="#c-plate">Plate tag</a>
@@ -357,7 +358,7 @@
       <thead><tr><th>Variant</th><th>Use for</th><th>Examples</th></tr></thead>
       <tbody>
         <tr><td>Filled</td><td>The one main action on a screen or sheet</td><td>Save, Save car, Update km (on the km card)</td></tr>
-        <tr><td>Tonal</td><td>Important but secondary actions</td><td>Edit car, Allow notifications (banner)</td></tr>
+        <tr><td>Tonal</td><td>Important but secondary actions</td><td>Edit car</td></tr>
         <tr><td>Outlined</td><td>A secondary action next to a filled one, or the action inside a card</td><td>Mark done (oil card), View history</td></tr>
         <tr><td>Text</td><td>Low-emphasis actions in rows, dialogs and snackbars</td><td>Done, Paid, Cancel, Undo</td></tr>
         <tr><td>Danger</td><td>Destructive actions, always confirmed by a dialog</td><td>Delete car, Delete record</td></tr>
@@ -447,7 +448,7 @@
 
   <section class="doc-sec" id="c-fields">
     <h2>Text fields</h2>
-    <p class="lead">Fields are outlined, with the label above the box. That's simpler than M3's floating label and holds up better with long Turkish labels. A required field shows a red asterisk. Errors appear when the user leaves the field or taps Save, never while they're still typing. Km fields use the numeric keyboard and a “km” suffix; date fields open the platform date picker.</p>
+    <p class="lead">Fields are outlined, with the label above the box. That's simpler than M3's floating label and holds up better with long Turkish labels. A required field shows a red asterisk. Errors appear when the user leaves the field or taps Save, never while they're still typing. Km fields use the numeric keyboard and a “km” suffix; date fields open the system date picker (see <a href="#c-pickers">Date &amp; time pickers</a>).</p>
     <div class="grid-2">
       <div class="field"><label for="f1">Plate <span class="req">*</span></label><div class="box"><input id="f1" placeholder="34 ABC 123"></div><span class="help">Empty · placeholder shows the format</span></div>
       <div class="field is-focus"><label for="f2">Plate <span class="req">*</span></label><div class="box"><input id="f2" value="34 ABC 12"></div><span class="help">Focused · 2 dp primary border</span></div>
@@ -459,6 +460,33 @@
       <div class="field is-disabled"><label for="f8">Kasko end date</label><div class="box"><input id="f8" placeholder="Turn on kasko first" disabled></div><span class="help">Disabled · 38% opacity</span></div>
       <div class="field is-readonly"><label for="f9">Last km entry</label><div class="box"><input id="f9" value="93,400 km · 18 Dec 2026" readonly></div><span class="help">Read-only</span></div>
       <div class="field"><label for="f10">Note (optional)</label><div class="box area"><textarea id="f10" rows="3" placeholder="Garage, oil brand, cost…"></textarea></div></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-pickers">
+    <h2>Date &amp; time pickers</h2>
+    <p class="lead">Dates and the notification time are picked with the <b>system picker of each platform</b>, not a custom one. That keeps them familiar, accessible and localised for free. The app only controls what opens the picker (a date field or a settings row), the starting value and the allowed range. The picker's look comes from the OS, so it isn't drawn here. Try them in the prototype: there your browser's own picker stands in for the system one.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Picker</th><th>Opened from</th><th>Android</th><th>iOS</th><th>Compose component</th></tr></thead>
+      <tbody>
+        <tr><td><b>Date</b></td><td>Tap on a date field (insurance, kasko, vehicle inspection, last oil change, done date, record date)</td><td><code>DatePickerDialog</code>: calendar dialog, OK / Cancel</td><td><code>UIDatePicker</code>, inline calendar style, in a sheet with Cancel / Done</td><td><code>AppDatePickerDialog</code></td></tr>
+        <tr><td><b>Time</b></td><td>Tap on the “Notification time” settings row</td><td><code>TimePickerDialog</code>: clock dialog, 24-hour when the device uses it</td><td><code>UIDatePicker</code>, time wheels, in a sheet with Cancel / Done</td><td><code>AppTimePickerDialog</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>Rules</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Rule</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Start value</td><td>The field's current date, or today when it's empty. The time picker starts at the saved notification time (default 10:00).</td></tr>
+        <tr><td>Confirm</td><td>OK / Done writes the value into the field or setting. The field shows it formatted per language (“14 Mar 2027”, “10:00”).</td></tr>
+        <tr><td>Cancel</td><td>Cancel, back, a tap outside or swiping the sheet down leaves the value unchanged.</td></tr>
+        <tr><td>Range</td><td>Optional minimum and maximum dates, passed by the screen when the spec limits a date.</td></tr>
+        <tr><td>Language</td><td>Month and weekday names follow the device locale, as the OS decides.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="demo">
+      <div class="cell w-phone"><small>date field · tap opens the date picker</small><div class="field" style="width: 100%"><label for="pk1">Insurance end date <span class="req">*</span></label><div class="box"><input id="pk1" type="date" value="2027-03-14"></div></div></div>
+      <div class="cell w-phone"><small>settings row · tap opens the time picker</small><div class="card" style="width: 100%"><label class="set-row sl" style="position: relative"><svg class="ic"><use href="#i-clock"/></svg><span class="txt"><b>Notification time</b><span>Reminders fire at this time</span></span><span class="val">10:00</span><input type="time" value="10:00" aria-label="Notification time" onclick="try { this.showPicker(); } catch (e) {}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></label></div></div>
     </div>
   </section>
 
@@ -539,7 +567,6 @@
     <div class="card w-phone">
       <button class="set-row sl"><svg class="ic"><use href="#i-globe"/></svg><span class="txt"><b>Language</b><span>Device (English)</span></span><svg class="ic ic-20"><use href="#i-chev"/></svg></button>
       <button class="set-row sl"><svg class="ic"><use href="#i-clock"/></svg><span class="txt"><b>Notification time</b><span>Reminders fire at this time</span></span><span class="val">10:00</span></button>
-      <div class="set-row"><svg class="ic"><use href="#i-bell"/></svg><span class="txt"><b>Notifications</b><span>Off: tap to open system settings</span></span><span class="status over">Off</span></div>
       <button class="set-row sl"><svg class="ic"><use href="#i-info"/></svg><span class="txt"><b>About</b><span>Version 1.0.0</span></span><svg class="ic ic-20"><use href="#i-chev"/></svg></button>
     </div>
   </section>
@@ -567,7 +594,6 @@
     <h2>Banners</h2>
     <p class="lead">Banners are inline, dismissible messages at the top of a screen's content. Use them for situations that last, not for one-off confirmations; those go in a snackbar.</p>
     <div class="grid-2">
-      <div class="cell"><small>info · notifications off</small><div class="banner w-phone"><svg class="ic"><use href="#i-bell"/></svg><div class="body"><span><b>Reminders are off.</b> Turn on notifications so you hear about due dates 14, 7 and 3 days ahead.</span><div class="acts"><button class="btn btn-text sl">Not now</button><button class="btn btn-tonal sl">Turn on</button></div></div></div></div>
       <div class="cell"><small>warning · km nudge</small><div class="banner soon w-phone"><svg class="ic"><use href="#i-gauge"/></svg><div class="body"><span><b>What's your km now?</b> Last update was 20 days ago, so the oil estimate may be off.</span><div class="acts"><button class="btn btn-text sl" style="color: inherit">Update km</button></div></div></div></div>
       <div class="cell"><small>error · overdue summary</small><div class="banner over w-phone"><svg class="ic"><use href="#i-alert"/></svg><div class="body"><span><b>2 items are overdue.</b> Vehicle inspection was due 5 days ago.</span></div></div></div>
       <div class="cell"><small>info box (in sheets)</small><div class="info w-phone"><svg class="ic"><use href="#i-info"/></svg><span>Next oil change at <b>103,400 km</b> or by <b>21 Dec 2027</b>, whichever comes first.</span></div></div>
@@ -603,7 +629,7 @@
 
   <section class="doc-sec" id="c-dialog">
     <h2>Dialogs</h2>
-    <p class="lead">Dialogs are only for destructive confirmations and the notification rationale. The OS permission prompt itself is system UI; it's shown here so you can see the full flow.</p>
+    <p class="lead">Dialogs are only for destructive confirmations and the notification rationale. The OS permission prompt itself is system UI; it's shown here so you can see the full flow. Notifications are always on: the app asks once, right after the first car is saved, and has no “notifications off” state in its UI (no banner, no settings switch).</p>
     <div class="grid-2">
       <div class="cell"><small>destructive confirm</small><div class="mini-screen" style="height: 340px"><div class="scrim" style="animation: none"></div><div class="dialog-wrap"><div class="dialog static">
         <svg class="ic d-ic danger"><use href="#i-trash"/></svg><h3>Delete this car?</h3><p>34 ABC 123 and all its history will be removed from this phone. This can't be undone.</p><div class="d-acts"><button class="btn btn-text sl">Cancel</button><button class="btn btn-danger-text sl">Delete</button></div></div></div></div></div>

@@ -27,7 +27,6 @@
       { t: 'All good', n: 'One car, nothing due within 14 days', s: [['scen', 'allgood']] },
       { t: 'Needs attention', n: 'Overdue insurance, km limit reached', s: [['scen', 'attention']] },
       { t: 'Stale km nudge', n: 'Last km entry over 14 days old', s: [['scen', 'stale']] },
-      { t: 'Reminders off', n: 'Banner when notifications are denied', s: [['jump', 'Car list · reminders off']] },
       { t: 'Car added', n: 'Back on the list with a snackbar', s: [['scen', 'mixed'], ['act', '[data-act="add-car"]'], ...fillForm('41 KCL 305', 'Hyundai i20 2022'), ['act', '.appbar [data-act="save-car"]']] },
       { t: 'First launch', n: 'Empty state, no cars yet', s: [['scen', 'empty']] },
     ] },
@@ -83,10 +82,8 @@
       { t: 'Delete confirmation', n: 'Destructive dialog', s: [['jump', 'Delete car dialog']] },
       { t: 'Car deleted', n: 'Back on the list', s: [['jump', 'Delete car dialog'], ['act', '[data-act="delete-car"]']] },
     ] },
-    { id: 'settings', title: 'Settings', note: 'Language, notification time and reminder status, plus About.', screens: [
-      { t: 'Notifications on', n: 'Default', s: [['jump', 'Settings']] },
-      { t: 'Notifications off', n: '“Turn on” opens the rationale', s: [['scen', 'minimal'], ['act', '[data-act="settings"]']] },
-      { t: 'Not asked yet', n: 'Before the first car', s: [['scen', 'empty'], ['act', '[data-act="settings"]']] },
+    { id: 'settings', title: 'Settings', note: 'Language and notification time, plus About. Notifications are always on, so there is no on/off row.', screens: [
+      { t: 'Settings', n: 'Default', s: [['jump', 'Settings']] },
       { t: 'Türkçe selected', n: 'Formats follow the language', s: [['jump', 'Settings'], ['act', '[data-act="lang"][data-v="tr"]']] },
     ] },
   ];

@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.hasancbngl.carreminderapp.core.designsystem.icon.AppIcons
 import com.hasancbngl.carreminderapp.core.designsystem.theme.AppTheme
 
-/** Info (secondaryContainer), Warning (due-soon amber) or Error (overdue red). */
-enum class BannerTone { Info, Warning, Error }
+/** Warning (due-soon amber) or Error (overdue red). */
+enum class BannerTone { Warning, Error }
 
 /**
  * Inline message at the top of a screen's content, for situations that last.
@@ -39,15 +39,10 @@ fun AppBanner(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
-    tone: BannerTone = BannerTone.Info,
+    tone: BannerTone,
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val (container, content, iconTint) = when (tone) {
-        BannerTone.Info -> Triple(
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer,
-            MaterialTheme.colorScheme.primary,
-        )
         BannerTone.Warning -> Triple(AppTheme.colors.statusSoonContainer, AppTheme.colors.statusSoonOn, AppTheme.colors.statusSoonOn)
         BannerTone.Error -> Triple(AppTheme.colors.statusOverContainer, AppTheme.colors.statusOverOn, AppTheme.colors.statusOverOn)
     }
@@ -111,18 +106,6 @@ private fun boldLead(title: String, body: String): AnnotatedString = buildAnnota
 @Composable
 private fun bannerTextStyle() = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.sp)
 
-@Preview(name = "Info · notifications off", widthDp = 360) @Composable
-private fun InfoBannerPreview() = PreviewContainer {
-    AppBanner(
-        icon = AppIcons.Bell,
-        title = "Reminders are off.",
-        body = "Turn on notifications so you hear about due dates 14, 7 and 3 days ahead.",
-    ) {
-        AppButton("Not now", onClick = {}, variant = AppButtonVariant.Text)
-        AppButton("Turn on", onClick = {}, variant = AppButtonVariant.Tonal)
-    }
-}
-
 @Preview(name = "Warning · km nudge", widthDp = 360) @Composable
 private fun WarningBannerPreview() = PreviewContainer {
     AppBanner(
@@ -160,10 +143,6 @@ private fun InfoBoxPreview() = PreviewContainer {
 
 @Preview(name = "All banners · dark", widthDp = 360) @Composable
 private fun BannersDarkPreview() = PreviewContainer(darkTheme = true) {
-    AppBanner(AppIcons.Bell, "Reminders are off.", "Turn on notifications so you hear about due dates 14, 7 and 3 days ahead.") {
-        AppButton("Not now", onClick = {}, variant = AppButtonVariant.Text)
-        AppButton("Turn on", onClick = {}, variant = AppButtonVariant.Tonal)
-    }
     AppBanner(AppIcons.Gauge, "What's your km now?", "Last update was 20 days ago, so the oil estimate may be off.", tone = BannerTone.Warning) {
         AppButton("Update km", onClick = {}, variant = AppButtonVariant.TextInherit)
     }

@@ -23,7 +23,8 @@ import com.hasancbngl.carreminderapp.core.designsystem.icon.AppIcons
 
 /**
  * Settings row: leading icon, title, subtitle and an optional [trailing] slot
- * ([SettingsChevron], [SettingsValue], a [StatusChip] or a button). Tappable when [onClick] is set.
+ * ([SettingsChevron] or [SettingsValue]). Tappable when [onClick] is set: the “Notification time”
+ * row opens [com.hasancbngl.carreminderapp.core.designsystem.picker.AppTimePickerDialog].
  */
 @Composable
 fun SettingsRow(
@@ -89,10 +90,6 @@ private fun SettingsSample(darkTheme: Boolean) = PreviewContainer(darkTheme = da
         SettingsRow(AppIcons.Globe, "Language", subtitle = "Device (English)", onClick = {}) { SettingsChevron() }
         AppDivider()
         SettingsRow(AppIcons.Clock, "Notification time", subtitle = "Reminders fire at this time", onClick = {}) { SettingsValue("10:00") }
-        AppDivider()
-        SettingsRow(AppIcons.Bell, "Notifications", subtitle = "Off: tap to open system settings") {
-            StatusChip("Off", ItemStatus.Overdue)
-        }
         AppDivider()
         SettingsRow(AppIcons.Info, "About", subtitle = "Version 1.0.0", onClick = {}) { SettingsChevron() }
     }
