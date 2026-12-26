@@ -31,7 +31,7 @@ class HistoryRecordDaoIntegrationTest {
     }
 
     @Test
-    fun `records are newest first and same-date records show the one saved last first`() = runTest {
+    fun recordsAreNewestFirstAndSameDateRecordsShowTheOneSavedLastFirst() = runTest {
         val car = db.carDao().insert(carEntity())
         historyDao.insert(historyRecordEntity(car, LocalDate(2026, 1, 31), note = "old"))
         historyDao.insert(historyRecordEntity(car, LocalDate(2026, 7, 31), note = "same day 1"))
@@ -43,7 +43,7 @@ class HistoryRecordDaoIntegrationTest {
     }
 
     @Test
-    fun `only the requested car's records are returned`() = runTest {
+    fun onlyTheRequestedCarsRecordsAreReturned() = runTest {
         val a = db.carDao().insert(carEntity(plate = "A"))
         val b = db.carDao().insert(carEntity(plate = "B"))
         historyDao.insert(historyRecordEntity(b, LocalDate(2026, 1, 1)))
@@ -52,7 +52,7 @@ class HistoryRecordDaoIntegrationTest {
     }
 
     @Test
-    fun `edit changes the record and a missing record reports zero rows`() = runTest {
+    fun editChangesTheRecordAndAMissingRecordReportsZeroRows() = runTest {
         val car = db.carDao().insert(carEntity())
         val id = historyDao.insert(historyRecordEntity(car, LocalDate(2026, 1, 1), note = "typo"))
         val fixed = historyRecordEntity(car, LocalDate(2026, 1, 2), type = "KASKO", note = "fixed")
@@ -64,7 +64,7 @@ class HistoryRecordDaoIntegrationTest {
     }
 
     @Test
-    fun `deleting a record removes only that record`() = runTest {
+    fun deletingARecordRemovesOnlyThatRecord() = runTest {
         val car = db.carDao().insert(carEntity())
         val gone = historyDao.insert(historyRecordEntity(car, LocalDate(2026, 1, 1), note = "gone"))
         historyDao.insert(historyRecordEntity(car, LocalDate(2026, 2, 1), note = "kept"))

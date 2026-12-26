@@ -32,12 +32,12 @@ class MapperTest {
     )
 
     @Test
-    fun `car round-trips through the entity`() {
+    fun carRoundTripsThroughTheEntity() {
         assertThat(car.toCarEntity().toCar()).isEqualTo(car)
     }
 
     @Test
-    fun `every inspection interval round-trips and is stored as years`() {
+    fun everyInspectionIntervalRoundTripsAndIsStoredAsYears() {
         InspectionInterval.entries.forEach { interval ->
             val entity = car.copy(inspectionInterval = interval).toCarEntity()
             assertThat(entity.inspectionIntervalYears, name = "$interval").isEqualTo(interval.years)
@@ -46,7 +46,7 @@ class MapperTest {
     }
 
     @Test
-    fun `car optional fields stay null`() {
+    fun carOptionalFieldsStayNull() {
         val bare = car.copy(
             kaskoEndDate = null,
             oilChangeTimeLimitMonths = null,
@@ -58,24 +58,24 @@ class MapperTest {
     }
 
     @Test
-    fun `unknown inspection interval in storage fails loudly instead of guessing`() {
+    fun unknownInspectionIntervalInStorageFailsLoudlyInsteadOfGuessing() {
         assertFailure { carEntity().copy(inspectionIntervalYears = 3).toCar() }
     }
 
     @Test
-    fun `turkish and emoji text is kept unchanged`() {
+    fun turkishAndEmojiTextIsKeptUnchanged() {
         val text = car.copy(plate = "06 İĞŞ 07", name = "Işıl'ın arabası 🚗👨‍👩‍👧‍👦")
         assertThat(text.toCarEntity().toCar()).isEqualTo(text)
     }
 
     @Test
-    fun `km entry round-trips`() {
+    fun kmEntryRoundTrips() {
         val entry = KmEntry(id = 3, carId = 7, km = 89_400, date = LocalDate(2026, 12, 18))
         assertThat(entry.toKmEntryEntity().toKmEntry()).isEqualTo(entry)
     }
 
     @Test
-    fun `every history type round-trips and is stored by name`() {
+    fun everyHistoryTypeRoundTripsAndIsStoredByName() {
         HistoryType.entries.forEach { type ->
             val record = HistoryRecord(
                 id = 1, carId = 7, type = type, date = LocalDate(2026, 12, 18), km = 94_100, note = "Garaj 🔧",
@@ -87,7 +87,7 @@ class MapperTest {
     }
 
     @Test
-    fun `history record without km and note keeps nulls`() {
+    fun historyRecordWithoutKmAndNoteKeepsNulls() {
         val record = HistoryRecord(
             carId = 7, type = HistoryType.MTV_JULY, date = LocalDate(2026, 7, 31), km = null, note = null,
         )
@@ -95,7 +95,7 @@ class MapperTest {
     }
 
     @Test
-    fun `stored type names are the stable contract with the database`() {
+    fun storedTypeNamesAreTheStableContractWithTheDatabase() {
         // Renaming an enum constant breaks reading existing rows; this pins the stored values.
         assertThat(HistoryType.entries.map { it.name }).isEqualTo(
             listOf("INSURANCE", "KASKO", "VEHICLE_INSPECTION", "OIL_CHANGE", "MTV_JANUARY", "MTV_JULY"),

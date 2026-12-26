@@ -14,7 +14,7 @@ import kotlin.test.Test
 class SafeDatabaseCallTest {
 
     @Test
-    fun `disk full messages map to DISK_FULL`() {
+    fun diskFullMessagesMapToDiskFull() {
         listOf(
             "Error code: 13, message: database or disk is full",
             "SQLITE_FULL",
@@ -25,7 +25,7 @@ class SafeDatabaseCallTest {
     }
 
     @Test
-    fun `other sqlite messages and missing messages map to UNKNOWN`() {
+    fun otherSqliteMessagesAndMissingMessagesMapToUnknown() {
         listOf(
             "FOREIGN KEY constraint failed",
             "",
@@ -37,35 +37,35 @@ class SafeDatabaseCallTest {
     }
 
     @Test
-    fun `non sqlite exceptions map to UNKNOWN even when the message says disk is full`() {
+    fun nonSqliteExceptionsMapToUnknownEvenWhenTheMessageSaysDiskIsFull() {
         assertThat(IllegalStateException("database or disk is full").toLocalError())
             .isEqualTo(DataError.Local.UNKNOWN)
     }
 
     @Test
-    fun `successful call is wrapped in Success`() = runTest {
+    fun successfulCallIsWrappedInSuccess() = runTest {
         assertThat(safeDatabaseCall { 42L }).isEqualTo(Result.Success(42L))
     }
 
     @Test
-    fun `failing call is returned as an error instead of thrown`() = runTest {
+    fun failingCallIsReturnedAsAnErrorInsteadOfThrown() = runTest {
         assertThat(safeDatabaseCall<Long> { throw IllegalStateException("boom") })
             .isEqualTo(Result.Error(DataError.Local.UNKNOWN))
     }
 
     @Test
-    fun `cancellation is rethrown and not swallowed as an error`() = runTest {
+    fun cancellationIsRethrownAndNotSwallowedAsAnError() = runTest {
         assertFailure { safeDatabaseCall<Long> { throw CancellationException("cancelled") } }
             .isInstanceOf<CancellationException>()
     }
 
     @Test
-    fun `zero changed rows means NOT_FOUND`() {
+    fun zeroChangedRowsMeansNotFound() {
         assertThat(Result.Success(0).requireRowChanged()).isEqualTo(Result.Error(DataError.Local.NOT_FOUND))
     }
 
     @Test
-    fun `changed rows mean success and errors pass through`() {
+    fun changedRowsMeanSuccessAndErrorsPassThrough() {
         assertThat(Result.Success(1).requireRowChanged()).isEqualTo(Result.Success(Unit))
         DataError.Local.entries.forEach { error ->
             assertThat(Result.Error(error).requireRowChanged(), name = "$error").isEqualTo(Result.Error(error))

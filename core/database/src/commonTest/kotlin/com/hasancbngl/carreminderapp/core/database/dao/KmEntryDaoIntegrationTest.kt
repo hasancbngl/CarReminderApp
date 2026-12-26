@@ -33,7 +33,7 @@ class KmEntryDaoIntegrationTest {
     }
 
     @Test
-    fun `latest entry is the one with the latest date even if saved earlier`() = runTest {
+    fun latestEntryIsTheOneWithTheLatestDateEvenIfSavedEarlier() = runTest {
         val car = db.carDao().insert(carEntity())
         kmDao.insert(kmEntryEntity(car, 90_000, LocalDate(2026, 12, 20)))
         kmDao.insert(kmEntryEntity(car, 89_000, LocalDate(2026, 12, 1))) // back-dated entry saved later
@@ -43,7 +43,7 @@ class KmEntryDaoIntegrationTest {
     }
 
     @Test
-    fun `on the same date the entry saved last wins`() = runTest {
+    fun onTheSameDateTheEntrySavedLastWins() = runTest {
         val car = db.carDao().insert(carEntity())
         val date = LocalDate(2026, 12, 18)
         kmDao.insert(kmEntryEntity(car, 89_400, date))
@@ -54,7 +54,7 @@ class KmEntryDaoIntegrationTest {
     }
 
     @Test
-    fun `latest per car returns exactly one entry per car and skips cars without entries`() = runTest {
+    fun latestPerCarReturnsExactlyOneEntryPerCarAndSkipsCarsWithoutEntries() = runTest {
         val a = db.carDao().insert(carEntity(plate = "A"))
         val b = db.carDao().insert(carEntity(plate = "B"))
         db.carDao().insert(carEntity(plate = "NO KM"))
@@ -69,7 +69,7 @@ class KmEntryDaoIntegrationTest {
     }
 
     @Test
-    fun `car without entries has no latest entry`() = runTest {
+    fun carWithoutEntriesHasNoLatestEntry() = runTest {
         val car = db.carDao().insert(carEntity())
 
         assertThat(kmDao.observeLatestForCar(car).first()).isNull()
@@ -77,7 +77,7 @@ class KmEntryDaoIntegrationTest {
     }
 
     @Test
-    fun `entries of a car are listed newest first`() = runTest {
+    fun entriesOfACarAreListedNewestFirst() = runTest {
         val car = db.carDao().insert(carEntity())
         kmDao.insert(kmEntryEntity(car, 1, LocalDate(2026, 1, 1)))
         kmDao.insert(kmEntryEntity(car, 3, LocalDate(2026, 3, 1)))
@@ -87,7 +87,7 @@ class KmEntryDaoIntegrationTest {
     }
 
     @Test
-    fun `entry for a car that does not exist is rejected by the foreign key`() = runTest {
+    fun entryForACarThatDoesNotExistIsRejectedByTheForeignKey() = runTest {
         assertFailure { kmDao.insert(kmEntryEntity(carId = 42, km = 1, date = LocalDate(2026, 1, 1))) }
     }
 }

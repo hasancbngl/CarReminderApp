@@ -34,7 +34,7 @@ class CarDaoIntegrationTest {
     }
 
     @Test
-    fun `inserted car is read back with every field including nulls and unicode`() = runTest {
+    fun insertedCarIsReadBackWithEveryFieldIncludingNullsAndUnicode() = runTest {
         val car = carEntity(plate = "06 İĞŞ 07", name = "Işıl 🚗👨‍👩‍👧‍👦").copy(
             kaskoEndDate = null,
             oilChangeTimeLimitMonths = null,
@@ -46,7 +46,7 @@ class CarDaoIntegrationTest {
     }
 
     @Test
-    fun `cars are listed in insertion order`() = runTest {
+    fun carsAreListedInInsertionOrder() = runTest {
         val first = carDao.insert(carEntity(plate = "B"))
         val second = carDao.insert(carEntity(plate = "A"))
 
@@ -54,7 +54,7 @@ class CarDaoIntegrationTest {
     }
 
     @Test
-    fun `observing all cars emits again after a change`() = runTest {
+    fun observingAllCarsEmitsAgainAfterAChange() = runTest {
         carDao.observeAll().test {
             assertThat(awaitItem()).isEmpty()
             val id = carDao.insert(carEntity())
@@ -65,7 +65,7 @@ class CarDaoIntegrationTest {
     }
 
     @Test
-    fun `update changes the stored row and reports one row`() = runTest {
+    fun updateChangesTheStoredRowAndReportsOneRow() = runTest {
         val id = carDao.insert(carEntity())
         val edited = carEntity(name = "Renault Clio").copy(id = id, isMtvEnabled = false)
 
@@ -74,12 +74,12 @@ class CarDaoIntegrationTest {
     }
 
     @Test
-    fun `update of a missing car reports zero rows`() = runTest {
+    fun updateOfAMissingCarReportsZeroRows() = runTest {
         assertThat(carDao.update(carEntity().copy(id = 42))).isEqualTo(0)
     }
 
     @Test
-    fun `deleting a car cascades to its km entries and history but not other cars`() = runTest {
+    fun deletingACarCascadesToItsKmEntriesAndHistoryButNotOtherCars() = runTest {
         val sold = carDao.insert(carEntity(plate = "SOLD"))
         val kept = carDao.insert(carEntity(plate = "KEPT"))
         val date = LocalDate(2026, 12, 18)
@@ -98,7 +98,7 @@ class CarDaoIntegrationTest {
     }
 
     @Test
-    fun `deleting a missing car reports zero rows`() = runTest {
+    fun deletingAMissingCarReportsZeroRows() = runTest {
         assertThat(carDao.deleteById(42)).isEqualTo(0)
     }
 }

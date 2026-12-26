@@ -41,7 +41,7 @@ class RoomDataSourceIntegrationTest {
         (cars.insertCar(car(plate)) as Result.Success).data
 
     @Test
-    fun `inserted car is observed as the same domain car with its new id`() = runTest {
+    fun insertedCarIsObservedAsTheSameDomainCarWithItsNewId() = runTest {
         val id = insert()
 
         assertThat(cars.observeCar(id).first()).isEqualTo(car().copy(id = id))
@@ -49,7 +49,7 @@ class RoomDataSourceIntegrationTest {
     }
 
     @Test
-    fun `insert ignores an id already set on the car so it never overwrites another car`() = runTest {
+    fun insertIgnoresAnIdAlreadySetOnTheCarSoItNeverOverwritesAnotherCar() = runTest {
         val existing = insert("FIRST")
 
         val result = cars.insertCar(car("SECOND").copy(id = existing))
@@ -60,13 +60,13 @@ class RoomDataSourceIntegrationTest {
     }
 
     @Test
-    fun `update and delete of a missing car return NOT_FOUND`() = runTest {
+    fun updateAndDeleteOfAMissingCarReturnNotFound() = runTest {
         assertThat(cars.updateCar(car().copy(id = 42))).isEqualTo(Result.Error(DataError.Local.NOT_FOUND))
         assertThat(cars.deleteCar(42)).isEqualTo(Result.Error(DataError.Local.NOT_FOUND))
     }
 
     @Test
-    fun `update and delete of an existing car succeed`() = runTest {
+    fun updateAndDeleteOfAnExistingCarSucceed() = runTest {
         val id = insert()
         val edited = car().copy(id = id, name = "Renault Clio", isMtvEnabled = false)
 
@@ -77,7 +77,7 @@ class RoomDataSourceIntegrationTest {
     }
 
     @Test
-    fun `km entry is stored and becomes the latest entry`() = runTest {
+    fun kmEntryIsStoredAndBecomesTheLatestEntry() = runTest {
         val id = insert()
         val entry = KmEntry(carId = id, km = 89_400, date = LocalDate(2026, 12, 18))
 
@@ -88,7 +88,7 @@ class RoomDataSourceIntegrationTest {
     }
 
     @Test
-    fun `km entry for a missing car is returned as an error instead of thrown`() = runTest {
+    fun kmEntryForAMissingCarIsReturnedAsAnErrorInsteadOfThrown() = runTest {
         val result = km.insertEntry(KmEntry(carId = 42, km = 1, date = LocalDate(2026, 1, 1)))
 
         assertThat(result).isInstanceOf<Result.Error<DataError.Local>>()

@@ -45,7 +45,7 @@ class CoreDatabaseModuleIntegrationTest {
     }
 
     @Test
-    fun `car added through the repository is read back with its current km and deleted again`() = runTest {
+    fun carAddedThroughTheRepositoryIsReadBackWithItsCurrentKmAndDeletedAgain() = runTest {
         val today = LocalDate(2026, 12, 26)
 
         val id = (repository.addCar(car(), currentKm = 89_400, today = today) as Result.Success).data

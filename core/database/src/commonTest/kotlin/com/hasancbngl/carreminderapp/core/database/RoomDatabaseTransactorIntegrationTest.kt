@@ -37,7 +37,7 @@ class RoomDatabaseTransactorIntegrationTest {
     }
 
     @Test
-    fun `success commits every write made inside the block`() = runTest {
+    fun successCommitsEveryWriteMadeInsideTheBlock() = runTest {
         val result = transactor.inTransaction {
             cars.insertCar(car("A"))
             cars.insertCar(car("B"))
@@ -48,7 +48,7 @@ class RoomDatabaseTransactorIntegrationTest {
     }
 
     @Test
-    fun `error result rolls back earlier writes and is returned unchanged`() = runTest {
+    fun errorResultRollsBackEarlierWritesAndIsReturnedUnchanged() = runTest {
         val result = transactor.inTransaction<Unit, DataError.Local> {
             cars.insertCar(car("ROLLED BACK"))
             Result.Error(DataError.Local.DISK_FULL)
@@ -59,7 +59,7 @@ class RoomDatabaseTransactorIntegrationTest {
     }
 
     @Test
-    fun `exception rolls back earlier writes and is rethrown`() = runTest {
+    fun exceptionRollsBackEarlierWritesAndIsRethrown() = runTest {
         assertFailure {
             transactor.inTransaction<Unit, DataError.Local> {
                 cars.insertCar(car("ROLLED BACK"))
@@ -71,7 +71,7 @@ class RoomDatabaseTransactorIntegrationTest {
     }
 
     @Test
-    fun `a failing write inside the block rolls back the writes before it`() = runTest {
+    fun aFailingWriteInsideTheBlockRollsBackTheWritesBeforeIt() = runTest {
         val km = RoomKmEntryDataSource(db.kmEntryDao())
 
         val result = transactor.inTransaction {
