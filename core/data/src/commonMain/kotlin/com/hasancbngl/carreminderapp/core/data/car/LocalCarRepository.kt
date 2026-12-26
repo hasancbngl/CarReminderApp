@@ -5,8 +5,8 @@ import com.hasancbngl.carreminderapp.core.domain.car.Car
 import com.hasancbngl.carreminderapp.core.domain.car.CarLocalDataSource
 import com.hasancbngl.carreminderapp.core.domain.car.CarRepository
 import com.hasancbngl.carreminderapp.core.domain.car.CarWithKm
-import com.hasancbngl.carreminderapp.core.domain.km.KmEntry
 import com.hasancbngl.carreminderapp.core.domain.car.normalizePlate
+import com.hasancbngl.carreminderapp.core.domain.km.KmEntry
 import com.hasancbngl.carreminderapp.core.domain.km.KmEntryLocalDataSource
 import com.hasancbngl.carreminderapp.core.domain.util.DataError
 import com.hasancbngl.carreminderapp.core.domain.util.EmptyResult
