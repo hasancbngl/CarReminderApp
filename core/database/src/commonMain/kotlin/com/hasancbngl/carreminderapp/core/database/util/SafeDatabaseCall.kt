@@ -21,9 +21,17 @@ internal suspend inline fun <T> safeDatabaseCall(crossinline call: suspend () ->
 internal fun Throwable.toLocalError(): DataError.Local =
     if (this is SQLiteException) sqliteMessageToLocalError(message) else DataError.Local.UNKNOWN
 
-/** SQLite reports a full disk as result code SQLITE_FULL (13), "database or disk is full". */
+/**
+ * Maps the SQLite messages we can act on:
+ * - SQLITE_FULL (13), "database or disk is full" -> [DataError.Local.DISK_FULL]
+ * - SQLITE_CONSTRAINT_UNIQUE (2067), "UNIQUE constraint failed: ..." -> [DataError.Local.ALREADY_EXISTS]
+ */
 internal fun sqliteMessageToLocalError(message: String?): DataError.Local {
     val text = message.orEmpty()
-    val isDiskFull = text.contains("SQLITE_FULL") || text.contains("disk is full", ignoreCase = true)
-    return if (isDiskFull) DataError.Local.DISK_FULL else DataError.Local.UNKNOWN
+    return when {
+        text.contains("SQLITE_FULL") || text.contains("disk is full", ignoreCase = true) ->
+            DataError.Local.DISK_FULL
+        text.contains("UNIQUE constraint failed", ignoreCase = true) -> DataError.Local.ALREADY_EXISTS
+        else -> DataError.Local.UNKNOWN
+    }
 }

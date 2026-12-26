@@ -6,6 +6,7 @@ import com.hasancbngl.carreminderapp.core.domain.car.CarLocalDataSource
 import com.hasancbngl.carreminderapp.core.domain.car.CarRepository
 import com.hasancbngl.carreminderapp.core.domain.car.CarWithKm
 import com.hasancbngl.carreminderapp.core.domain.km.KmEntry
+import com.hasancbngl.carreminderapp.core.domain.car.normalizePlate
 import com.hasancbngl.carreminderapp.core.domain.km.KmEntryLocalDataSource
 import com.hasancbngl.carreminderapp.core.domain.util.DataError
 import com.hasancbngl.carreminderapp.core.domain.util.EmptyResult
@@ -16,7 +17,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.datetime.LocalDate
 
-/** Combines the stored cars with their km entries; the newest km entry is a car's current km. */
+/**
+ * Combines the stored cars with their km entries; the newest km entry is a car's current km.
+ * Plates are normalized before every write, so the unique plate index compares like for like.
+ */
 class LocalCarRepository(
     private val carDataSource: CarLocalDataSource,
     private val kmEntryDataSource: KmEntryLocalDataSource,
@@ -43,7 +47,7 @@ class LocalCarRepository(
         currentKm: Int,
         today: LocalDate,
     ): Result<Long, DataError.Local> = transactor.inTransaction {
-        when (val inserted = carDataSource.insertCar(car)) {
+        when (val inserted = carDataSource.insertCar(car.withNormalizedPlate())) {
             is Result.Error -> inserted
             is Result.Success -> {
                 val carId = inserted.data
@@ -55,8 +59,10 @@ class LocalCarRepository(
     }
 
     override suspend fun updateCar(car: Car): EmptyResult<DataError.Local> =
-        carDataSource.updateCar(car)
+        carDataSource.updateCar(car.withNormalizedPlate())
 
     override suspend fun deleteCar(id: Long): EmptyResult<DataError.Local> =
         carDataSource.deleteCar(id)
+
+    private fun Car.withNormalizedPlate(): Car = copy(plate = normalizePlate(plate))
 }

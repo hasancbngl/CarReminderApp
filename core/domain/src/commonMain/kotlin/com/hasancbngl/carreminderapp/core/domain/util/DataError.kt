@@ -7,6 +7,9 @@ sealed interface DataError : Error {
     enum class Local : DataError {
         DISK_FULL,
         NOT_FOUND,
+
+        /** A unique value (a car's plate) is already used by another row. */
+        ALREADY_EXISTS,
         UNKNOWN,
     }
 }

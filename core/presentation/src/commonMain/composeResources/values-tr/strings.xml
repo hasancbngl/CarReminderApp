@@ -2,5 +2,6 @@
 <resources>
     <string name="error_disk_full">Cihazınızın depolama alanı dolu. Biraz yer açıp tekrar deneyin.</string>
     <string name="error_not_found">Bu kayıt bulunamadı. Silinmiş olabilir.</string>
+    <string name="error_already_exists">Bu plakayla zaten bir araç eklediniz</string>
     <string name="error_unknown">Bir şeyler ters gitti. Lütfen tekrar deneyin.</string>
 </resources>

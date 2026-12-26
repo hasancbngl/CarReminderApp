@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a400fa6c053bae43e37f6efa80f9a6f4",
+    "identityHash": "704d9c8ff4cbf3bd4d9ff4ac0ab8d56b",
     "entities": [
       {
         "tableName": "cars",
@@ -94,7 +94,18 @@
           "columnNames": [
             "id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "index_cars_plate",
+            "unique": true,
+            "columnNames": [
+              "plate"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_cars_plate` ON `${TABLE_NAME}` (`plate`)"
+          }
+        ]
       },
       {
         "tableName": "km_entries",
@@ -229,7 +240,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a400fa6c053bae43e37f6efa80f9a6f4')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '704d9c8ff4cbf3bd4d9ff4ac0ab8d56b')"
     ]
   }
 }

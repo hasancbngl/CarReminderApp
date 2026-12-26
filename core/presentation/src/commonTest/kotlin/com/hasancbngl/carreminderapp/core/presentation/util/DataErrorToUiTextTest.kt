@@ -7,6 +7,7 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isSameInstanceAs
 import com.hasancbngl.carreminderapp.core.domain.util.DataError
 import com.hasancbngl.carreminderapp.core.presentation.generated.resources.Res
+import com.hasancbngl.carreminderapp.core.presentation.generated.resources.error_already_exists
 import com.hasancbngl.carreminderapp.core.presentation.generated.resources.error_disk_full
 import com.hasancbngl.carreminderapp.core.presentation.generated.resources.error_not_found
 import com.hasancbngl.carreminderapp.core.presentation.generated.resources.error_unknown
@@ -28,6 +29,11 @@ class DataErrorToUiTextTest {
     @Test
     fun `not found maps to the not found message`() {
         assertThat(DataError.Local.NOT_FOUND.resource().id).isSameInstanceAs(Res.string.error_not_found)
+    }
+
+    @Test
+    fun `already exists maps to the duplicate plate message`() {
+        assertThat(DataError.Local.ALREADY_EXISTS.resource().id).isSameInstanceAs(Res.string.error_already_exists)
     }
 
     @Test

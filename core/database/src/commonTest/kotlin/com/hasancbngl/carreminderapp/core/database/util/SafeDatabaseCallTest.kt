@@ -25,6 +25,16 @@ class SafeDatabaseCallTest {
     }
 
     @Test
+    fun uniqueConstraintMessagesMapToAlreadyExists() {
+        listOf(
+            "Error code: 2067, message: UNIQUE constraint failed: cars.plate",
+            "unique constraint failed: cars.plate",
+        ).forEach { message ->
+            assertThat(sqliteMessageToLocalError(message), name = message).isEqualTo(DataError.Local.ALREADY_EXISTS)
+        }
+    }
+
+    @Test
     fun otherSqliteMessagesAndMissingMessagesMapToUnknown() {
         listOf(
             "FOREIGN KEY constraint failed",

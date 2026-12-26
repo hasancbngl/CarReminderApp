@@ -1,12 +1,17 @@
 package com.hasancbngl.carreminderapp.core.database.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDate
 
-@Entity(tableName = "cars")
+@Entity(
+    tableName = "cars",
+    indices = [Index(value = ["plate"], unique = true)],
+)
 data class CarEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Normalized plate, unique across cars. */
     val plate: String,
     val name: String,
     val insuranceEndDate: LocalDate,

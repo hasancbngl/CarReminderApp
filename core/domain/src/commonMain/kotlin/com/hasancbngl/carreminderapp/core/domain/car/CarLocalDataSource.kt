@@ -13,10 +13,16 @@ interface CarLocalDataSource {
     /** The car with [id], or `null` when it does not exist (e.g. after deletion). */
     fun observeCar(id: Long): Flow<Car?>
 
-    /** Inserts a new car (its [Car.id] is ignored) and returns the generated id. */
+    /**
+     * Inserts a new car (its [Car.id] is ignored) and returns the generated id.
+     * [DataError.Local.ALREADY_EXISTS] when another car has the same plate.
+     */
     suspend fun insertCar(car: Car): Result<Long, DataError.Local>
 
-    /** Updates an existing car. [DataError.Local.NOT_FOUND] when no car has [Car.id]. */
+    /**
+     * Updates an existing car. [DataError.Local.NOT_FOUND] when no car has [Car.id],
+     * [DataError.Local.ALREADY_EXISTS] when another car has the same plate.
+     */
     suspend fun updateCar(car: Car): EmptyResult<DataError.Local>
 
     /**

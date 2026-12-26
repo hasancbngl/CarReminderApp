@@ -16,11 +16,15 @@ interface CarRepository {
 
     /**
      * Saves a new car and its first km entry ([currentKm] on [today]) atomically.
-     * Returns the new car id.
+     * The plate is stored normalized (see [normalizePlate]). Returns the new car id, or
+     * [DataError.Local.ALREADY_EXISTS] when another car has the same plate.
      */
     suspend fun addCar(car: Car, currentKm: Int, today: LocalDate): Result<Long, DataError.Local>
 
-    /** Updates an existing car. [DataError.Local.NOT_FOUND] when it does not exist. */
+    /**
+     * Updates an existing car, normalizing its plate. [DataError.Local.NOT_FOUND] when it does not
+     * exist, [DataError.Local.ALREADY_EXISTS] when another car has the same plate.
+     */
     suspend fun updateCar(car: Car): EmptyResult<DataError.Local>
 
     /** Deletes a car, its km entries and its history. */

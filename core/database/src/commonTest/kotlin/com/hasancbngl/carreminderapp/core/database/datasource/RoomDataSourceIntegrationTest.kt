@@ -77,6 +77,41 @@ class RoomDataSourceIntegrationTest {
     }
 
     @Test
+    fun secondCarWithTheSamePlateIsRejectedWithAlreadyExists() = runTest {
+        insert("34 ABC 123")
+
+        assertThat(cars.insertCar(car("34 ABC 123"))).isEqualTo(Result.Error(DataError.Local.ALREADY_EXISTS))
+        assertThat(cars.observeCars().first().map { it.plate }).containsExactly("34 ABC 123")
+    }
+
+    @Test
+    fun updatingACarToAnotherCarsPlateIsRejectedAndKeepsTheOldPlate() = runTest {
+        insert("34 ABC 123")
+        val other = insert("06 KLM 482")
+
+        val result = cars.updateCar(car("34 ABC 123").copy(id = other))
+
+        assertThat(result).isEqualTo(Result.Error(DataError.Local.ALREADY_EXISTS))
+        assertThat(cars.observeCar(other).first()?.plate).isEqualTo("06 KLM 482")
+    }
+
+    @Test
+    fun updatingACarWhileKeepingItsOwnPlateSucceeds() = runTest {
+        val id = insert("34 ABC 123")
+
+        assertThat(cars.updateCar(car("34 ABC 123").copy(id = id, name = "Renault Clio")))
+            .isEqualTo(Result.Success(Unit))
+    }
+
+    @Test
+    fun plateOfADeletedCarCanBeUsedAgain() = runTest {
+        val sold = insert("34 ABC 123")
+        cars.deleteCar(sold)
+
+        assertThat(cars.insertCar(car("34 ABC 123"))).isInstanceOf<Result.Success<Long>>()
+    }
+
+    @Test
     fun kmEntryIsStoredAndBecomesTheLatestEntry() = runTest {
         val id = insert()
         val entry = KmEntry(carId = id, km = 89_400, date = LocalDate(2026, 12, 18))

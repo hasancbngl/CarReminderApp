@@ -129,6 +129,33 @@ class LocalCarRepositoryTest {
     }
 
     @Test
+    fun `adding a car stores the normalized plate`() = runTest {
+        repository.addCar(testCar(plate = "  35 izm482 "), currentKm = 1, today = today)
+
+        assertThat(cars.cars.value.single().plate).isEqualTo("35 İZM 482")
+    }
+
+    @Test
+    fun `updating a car stores the normalized plate and keeps other fields`() = runTest {
+        cars.cars.value = listOf(testCar(id = 1))
+        val edited = testCar(id = 1, plate = "06klm482").copy(name = "Renault Clio")
+
+        repository.updateCar(edited)
+
+        assertThat(cars.cars.value.single()).isEqualTo(edited.copy(plate = "06 KLM 482"))
+    }
+
+    @Test
+    fun `duplicate plate on add is returned and no km entry is written`() = runTest {
+        cars.insertError = DataError.Local.ALREADY_EXISTS
+
+        val result = repository.addCar(testCar(), currentKm = 1, today = today)
+
+        assertThat(result).isEqualTo(Result.Error(DataError.Local.ALREADY_EXISTS))
+        assertThat(km.entries.value).isEmpty()
+    }
+
+    @Test
     fun `update and delete pass every error through`() = runTest {
         DataError.Local.entries.forEach { error ->
             cars.updateError = error
