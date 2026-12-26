@@ -1,5 +1,7 @@
 package com.hasancbngl.carreminderapp.app.di
 
+import com.hasancbngl.carreminderapp.core.data.di.coreDataModule
+import com.hasancbngl.carreminderapp.core.database.di.coreDatabaseModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -11,7 +13,10 @@ fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
         modules(
-            // core and feature modules are added here as they are created
+            // core
+            coreDatabaseModule,
+            coreDataModule,
+            // feature modules are added here as they are created
         )
     }
 }
