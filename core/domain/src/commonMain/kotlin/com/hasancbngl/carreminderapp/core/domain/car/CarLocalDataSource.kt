@@ -19,6 +19,9 @@ interface CarLocalDataSource {
     /** Updates an existing car. [DataError.Local.NOT_FOUND] when no car has [Car.id]. */
     suspend fun updateCar(car: Car): EmptyResult<DataError.Local>
 
-    /** Deletes the car with [id] together with its km entries and history records. */
+    /**
+     * Deletes the car with [id] together with its km entries and history records.
+     * [DataError.Local.NOT_FOUND] when it does not exist.
+     */
     suspend fun deleteCar(id: Long): EmptyResult<DataError.Local>
 }
