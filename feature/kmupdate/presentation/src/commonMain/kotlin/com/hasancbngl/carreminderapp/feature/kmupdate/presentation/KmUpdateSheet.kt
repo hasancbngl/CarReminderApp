@@ -3,8 +3,12 @@ package com.hasancbngl.carreminderapp.feature.kmupdate.presentation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,6 +67,9 @@ fun KmUpdateSheet(
     onAction: (KmUpdateAction) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // The prototype focuses the km field as soon as the sheet opens.
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     AppModalBottomSheet(onDismissRequest = onDismiss) {
         AppSheetHeader(
             icon = AppIcons.Gauge,
@@ -87,6 +94,7 @@ fun KmUpdateSheet(
             },
             inputTransformation = remember { KmInputTransformation() },
             outputTransformation = rememberGroupedDigitsOutput(),
+            modifier = Modifier.focusRequester(focusRequester),
         )
         AppSheetActions {
             AppButton(stringResource(Res.string.cancel), onClick = onDismiss, variant = AppButtonVariant.Text)
