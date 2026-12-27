@@ -37,6 +37,7 @@ include(":core:data")
 include(":core:database")
 include(":core:presentation")
 include(":core:designsystem")
+include(":core:testing")
 
 val features = listOf("carlist", "cardetail", "caredit", "history", "kmupdate", "settings")
 features.forEach { feature ->

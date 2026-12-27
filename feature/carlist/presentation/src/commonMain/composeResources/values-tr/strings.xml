@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_cars">Araçlarım</string>
+    <string name="settings">Ayarlar</string>
+    <string name="add_car">Araç ekle</string>
+    <string name="empty_title">İlk aracınızı ekleyin</string>
+    <string name="empty_body">Sigorta, kasko, araç muayenesi, yağ değişimi ve MTV’yi tek yerden takip edin. Her şey bu telefonda kalır.</string>
+    <plurals name="summary_cars">
+        <item quantity="one">%1$d araç</item>
+        <item quantity="other">%1$d araç</item>
+    </plurals>
+    <plurals name="summary_overdue">
+        <item quantity="one">%1$d gecikmiş</item>
+        <item quantity="other">%1$d gecikmiş</item>
+    </plurals>
+    <plurals name="summary_due_soon">
+        <item quantity="one">%1$d yaklaşıyor</item>
+        <item quantity="other">%1$d yaklaşıyor</item>
+    </plurals>
+    <string name="km_last_updated">Km en son %1$s güncellendi</string>
+</resources>

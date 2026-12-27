@@ -5,14 +5,10 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
-import com.hasancbngl.carreminderapp.core.domain.settings.AppLanguage
 import com.hasancbngl.carreminderapp.core.domain.settings.AppSettings
-import com.hasancbngl.carreminderapp.core.domain.settings.SettingsLocalDataSource
+import com.hasancbngl.carreminderapp.core.testing.FakeSettings
 import com.hasancbngl.carreminderapp.core.presentation.snackbar.SnackbarController
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -22,18 +18,6 @@ import kotlinx.datetime.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-
-class FakeSettings(initial: AppSettings = AppSettings()) : SettingsLocalDataSource {
-    val settings = MutableStateFlow(initial)
-    var askedWrites = 0
-    override fun observeSettings(): Flow<AppSettings> = settings
-    override suspend fun setLanguage(language: AppLanguage) = settings.update { it.copy(language = language) }
-    override suspend fun setNotificationTime(time: LocalTime) = settings.update { it.copy(notificationTime = time) }
-    override suspend fun setNotificationPermissionAsked() {
-        askedWrites++
-        settings.update { it.copy(notificationPermissionAsked = true) }
-    }
-}
 
 class AppViewModelTest {
 
@@ -93,12 +77,12 @@ class AppViewModelTest {
         vm.state.test {
             vm.onAction(AppAction.OnRationaleContinue)
             assertThat(expectMostRecentItem().showRationale).isFalse()
-            assertThat(settings.askedWrites).isEqualTo(0)
+            assertThat(settings.permissionAskedWrites).isEqualTo(0)
 
             vm.onAction(AppAction.OnPermissionResult(granted = false))
             cancelAndIgnoreRemainingEvents()
         }
-        assertThat(settings.askedWrites).isEqualTo(1)
+        assertThat(settings.permissionAskedWrites).isEqualTo(1)
     }
 
     @Test

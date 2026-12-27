@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_cars">My cars</string>
+    <string name="settings">Settings</string>
+    <string name="add_car">Add car</string>
+    <string name="empty_title">Add your first car</string>
+    <string name="empty_body">Track insurance, kasko, vehicle inspection, oil change and MTV in one place. Everything stays on this phone.</string>
+    <plurals name="summary_cars">
+        <item quantity="one">%1$d car</item>
+        <item quantity="other">%1$d cars</item>
+    </plurals>
+    <plurals name="summary_overdue">
+        <item quantity="one">%1$d overdue</item>
+        <item quantity="other">%1$d overdue</item>
+    </plurals>
+    <plurals name="summary_due_soon">
+        <item quantity="one">%1$d due soon</item>
+        <item quantity="other">%1$d due soon</item>
+    </plurals>
+    <string name="km_last_updated">Km last updated %1$s</string>
+</resources>
