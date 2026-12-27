@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Geri</string>
+    <string name="history">Geçmiş</string>
+    <string name="edit_car">Aracı düzenle</string>
+    <string name="current_km">Güncel km</string>
+    <string name="km">km</string>
+    <string name="km_value">%1$s km</string>
+    <string name="km_updated">Güncellendi: %1$s</string>
+    <string name="km_stale">En son %1$s güncellendi. Şu an kaç km?</string>
+    <string name="update_km">Km güncelle</string>
+    <string name="oil_progress_cd">Yağ aralığının %%1$d kadarı kullanıldı</string>
+    <string name="mark_done">Yapıldı</string>
+    <string name="done">Yapıldı</string>
+    <string name="paid">Ödendi</string>
+    <string name="hint_no_kasko">Kasko eklenmemiş. Takip etmek için Aracı düzenle’den kasko bitiş tarihi ekleyin.</string>
+    <string name="hint_mtv_off">Bu araç için MTV takibi kapalı.</string>
+    <string name="view_history">Geçmişi gör</string>
+
+    <string name="mark_title_insurance">Sigortayı yapıldı işaretle</string>
+    <string name="mark_title_kasko">Kaskoyu yapıldı işaretle</string>
+    <string name="mark_title_inspection">Araç muayenesini yapıldı işaretle</string>
+    <string name="mark_title_oil">Yağ değişimini yapıldı işaretle</string>
+    <string name="mark_title_mtv">%1$s ödendi işaretle</string>
+    <string name="plate_and_name">%1$s · %2$s</string>
+    <string name="done_date">Yapıldığı tarih</string>
+    <string name="paid_on">Ödeme tarihi</string>
+    <string name="km_at_oil_change">Yağ değişimindeki km</string>
+    <string name="km_optional">Km (isteğe bağlı)</string>
+    <string name="km_defaults_current">Varsayılan: güncel km’niz</string>
+    <string name="note_optional">Not (isteğe bağlı)</string>
+    <string name="note_placeholder_oil">Servis, yağ markası, ücret…</string>
+    <string name="note_placeholder_mtv">Ödenen tutar…</string>
+    <string name="note_placeholder_other">Şirket, servis, ücret…</string>
+    <string name="next_due">Sonraki tarih: %1$s</string>
+    <string name="next_inspection">Sonraki muayene: %1$s (%3$s)</string>
+    <plurals name="every_years">
+        <item quantity="one">%1$d yılda bir</item>
+        <item quantity="other">%1$d yılda bir</item>
+    </plurals>
+    <string name="next_oil_km">Sonraki yağ değişimi %1$s’de.</string>
+    <string name="next_oil_km_or_date">Sonraki yağ değişimi %1$s’de ya da en geç %2$s, hangisi önce gelirse.</string>
+    <string name="cancel">İptal</string>
+    <string name="save">Kaydet</string>
+    <string name="mark_paid">Ödendi işaretle</string>
+    <string name="error_date_future">Bu tarih gelecekte olamaz</string>
+    <string name="error_oil_km_missing">Bu yağ değişimindeki km’yi girin</string>
+    <string name="error_km_below_last_oil">Son yağ değişiminden düşük olamaz (%1$s km)</string>
+
+    <string name="done_insurance">Sigorta yapıldı. Sonraki tarih %1$s</string>
+    <string name="done_kasko">Kasko yapıldı. Sonraki tarih %1$s</string>
+    <string name="done_inspection">Muayene yapıldı. Sonraki %1$s</string>
+    <string name="done_mtv">%1$s ödendi. Sonraki %2$s</string>
+    <string name="done_oil">Yağ değişimi kaydedildi. Sonraki %1$s km’de</string>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="history">History</string>
+    <string name="edit_car">Edit car</string>
+    <string name="current_km">Current km</string>
+    <string name="km">km</string>
+    <string name="km_value">%1$s km</string>
+    <string name="km_updated">Updated %1$s</string>
+    <string name="km_stale">Last updated %1$s. What’s your km now?</string>
+    <string name="update_km">Update km</string>
+    <string name="oil_progress_cd">%1$d% of oil interval used</string>
+    <string name="mark_done">Mark done</string>
+    <string name="done">Done</string>
+    <string name="paid">Paid</string>
+    <string name="hint_no_kasko">No kasko set. Add a kasko end date in Edit car to track it.</string>
+    <string name="hint_mtv_off">MTV tracking is off for this car.</string>
+    <string name="view_history">View history</string>
+
+    <!-- Mark done sheet -->
+    <string name="mark_title_insurance">Mark insurance done</string>
+    <string name="mark_title_kasko">Mark kasko done</string>
+    <string name="mark_title_inspection">Mark vehicle inspection done</string>
+    <string name="mark_title_oil">Mark oil change done</string>
+    <string name="mark_title_mtv">Mark %1$s paid</string>
+    <string name="plate_and_name">%1$s · %2$s</string>
+    <string name="done_date">Done date</string>
+    <string name="paid_on">Paid on</string>
+    <string name="km_at_oil_change">Km at oil change</string>
+    <string name="km_optional">Km (optional)</string>
+    <string name="km_defaults_current">Defaults to your current km</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="note_placeholder_oil">Garage, oil brand, cost…</string>
+    <string name="note_placeholder_mtv">Amount paid…</string>
+    <string name="note_placeholder_other">Company, garage, cost…</string>
+    <string name="next_due">Next due: %1$s</string>
+    <string name="next_inspection">Next inspection: %1$s (%3$s)</string>
+    <plurals name="every_years">
+        <item quantity="one">every %1$d year</item>
+        <item quantity="other">every %1$d years</item>
+    </plurals>
+    <string name="next_oil_km">Next oil change at %1$s.</string>
+    <string name="next_oil_km_or_date">Next oil change at %1$s or by %2$s, whichever comes first.</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="mark_paid">Mark paid</string>
+    <string name="error_date_future">This date can’t be in the future</string>
+    <string name="error_oil_km_missing">Enter the km at this oil change</string>
+    <string name="error_km_below_last_oil">Can’t be lower than the last oil change (%1$s km)</string>
+
+    <!-- Snackbars after saving -->
+    <string name="done_insurance">Insurance done. Next due %1$s</string>
+    <string name="done_kasko">Kasko done. Next due %1$s</string>
+    <string name="done_inspection">Inspection done. Next %1$s</string>
+    <string name="done_mtv">%1$s paid. Next %2$s</string>
+    <string name="done_oil">Oil change saved. Next at %1$s km</string>
+</resources>

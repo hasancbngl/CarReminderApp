@@ -7,5 +7,8 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.cardetail.domain)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+        }
     }
 }

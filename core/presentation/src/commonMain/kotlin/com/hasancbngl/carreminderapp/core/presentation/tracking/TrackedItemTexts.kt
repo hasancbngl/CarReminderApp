@@ -39,6 +39,7 @@ import com.hasancbngl.carreminderapp.core.presentation.generated.resources.oil_s
 import com.hasancbngl.carreminderapp.core.presentation.generated.resources.oil_sub_time_limit
 import com.hasancbngl.carreminderapp.core.presentation.generated.resources.sub_ok
 import com.hasancbngl.carreminderapp.core.presentation.generated.resources.sub_was_due
+import com.hasancbngl.carreminderapp.core.presentation.util.UiText
 import com.hasancbngl.carreminderapp.core.presentation.util.toDayMonthText
 import com.hasancbngl.carreminderapp.core.presentation.util.toGroupedText
 import com.hasancbngl.carreminderapp.core.presentation.util.toShortDateText
@@ -208,3 +209,15 @@ fun LocalDate.agoText(today: LocalDate): String {
         else -> pluralStringResource(Res.plurals.ago_days, days, days)
     }
 }
+
+/** The item title as [UiText], for messages built outside composition. */
+fun HistoryType.titleUiText(): UiText = UiText.Resource(
+    when (this) {
+        HistoryType.INSURANCE -> Res.string.item_insurance
+        HistoryType.KASKO -> Res.string.item_kasko
+        HistoryType.VEHICLE_INSPECTION -> Res.string.item_vehicle_inspection
+        HistoryType.OIL_CHANGE -> Res.string.item_oil_change
+        HistoryType.MTV_JANUARY -> Res.string.item_mtv_january
+        HistoryType.MTV_JULY -> Res.string.item_mtv_july
+    },
+)

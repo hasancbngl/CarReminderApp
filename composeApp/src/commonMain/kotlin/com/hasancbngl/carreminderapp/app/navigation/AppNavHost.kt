@@ -6,6 +6,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.hasancbngl.carreminderapp.feature.carlist.presentation.CarListRoute
 import com.hasancbngl.carreminderapp.feature.carlist.presentation.carListGraph
+import com.hasancbngl.carreminderapp.feature.cardetail.presentation.CarDetailRoute
+import com.hasancbngl.carreminderapp.feature.cardetail.presentation.carDetailGraph
 import com.hasancbngl.carreminderapp.feature.caredit.presentation.CarEditRoute
 import com.hasancbngl.carreminderapp.feature.caredit.presentation.carEditGraph
 
@@ -19,8 +21,14 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     ) {
         carListGraph(
             onAddCarClick = { navController.navigate(CarEditRoute()) },
-            onCarClick = { },
+            onCarClick = { navController.navigate(CarDetailRoute(it)) },
             onSettingsClick = { },
+        )
+        carDetailGraph(
+            onBack = { navController.popBackStack() },
+            onHistoryClick = { },
+            onEditClick = { navController.navigate(CarEditRoute(it)) },
+            onUpdateKmClick = { },
         )
         carEditGraph(
             onClose = { navController.popBackStack() },
