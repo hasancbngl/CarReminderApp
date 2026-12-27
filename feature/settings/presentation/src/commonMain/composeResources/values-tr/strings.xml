@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Ayarlar</string>
+    <string name="back">Geri</string>
+    <string name="section_language">Dil</string>
+    <string name="language_device">Cihaz</string>
+    <string name="language_device_named">Cihaz (%1$s)</string>
+    <string name="now_showing">Şu an: %1$s. Tarihler ve sayılar dili izler: %2$s.</string>
+    <string name="format_sample">%1$s km · %2$s</string>
+    <string name="section_reminders">Hatırlatıcılar</string>
+    <string name="notification_time">Bildirim saati</string>
+    <string name="notification_time_sub">Hatırlatıcılar bu saatte gelir</string>
+    <string name="schedule">Takvim</string>
+    <string name="schedule_sub">Her son tarihten 14, 7 ve 3 gün önce · aralığın %90’ında yağ uyarısı · 14 günde bir km sorusu</string>
+    <string name="section_about">Hakkında</string>
+    <string name="app_name">Car Reminder</string>
+    <string name="about_sub">Sürüm %1$s · Tüm veriler bu telefonda kalır. Hesap yok, senkronizasyon yok</string>
+</resources>
