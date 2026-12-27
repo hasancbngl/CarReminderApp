@@ -34,4 +34,62 @@
         <item>Kasım</item>
         <item>Aralık</item>
     </string-array>
+
+    <string name="thousands_separator">.</string>
+
+    <!-- Takip edilen kalemler -->
+    <string name="item_insurance">Sigorta</string>
+    <string name="item_kasko">Kasko</string>
+    <string name="item_vehicle_inspection">Araç muayenesi</string>
+    <string name="item_oil_change">Yağ değişimi</string>
+    <string name="item_mtv">MTV</string>
+    <string name="item_mtv_january">MTV (Ocak)</string>
+    <string name="item_mtv_july">MTV (Temmuz)</string>
+
+    <plurals name="chip_days_overdue">
+        <item quantity="one">%1$d gün gecikti</item>
+        <item quantity="other">%1$d gün gecikti</item>
+    </plurals>
+    <string name="chip_today">Bugün</string>
+    <string name="chip_tomorrow">Yarın</string>
+    <plurals name="chip_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <string name="chip_km_limit_reached">Km sınırı doldu</string>
+    <string name="chip_km_left">%1$s km kaldı</string>
+
+    <string name="sub_was_due">%1$s tarihinde dolmuştu</string>
+    <plurals name="sub_ok">
+        <item quantity="one">%1$s · %2$d gün</item>
+        <item quantity="other">%1$s · %2$d gün</item>
+    </plurals>
+    <string name="oil_sub_km_past">%2$s km sınırı %1$s km aşıldı</string>
+    <string name="oil_sub_estimate">%1$s · %2$s civarı</string>
+    <string name="oil_sub_no_estimate_time_limit">Henüz tahmin yok · %1$s km’de ya da en geç %2$s</string>
+    <string name="oil_sub_time_limit">Süre sınırı · en geç %1$s</string>
+    <string name="oil_sub_km_only">Henüz tahmin yok · %1$s km’de</string>
+    <string name="oil_km_since_last_change">Son değişimden beri %1$s / %2$s km</string>
+    <string name="oil_km_no_estimate">%1$s / %2$s km · tarih tahmini için bir km girişi daha ekleyin</string>
+
+    <string name="approx_now">şimdi</string>
+    <plurals name="approx_days">
+        <item quantity="one">~%1$d gün</item>
+        <item quantity="other">~%1$d gün</item>
+    </plurals>
+    <plurals name="approx_weeks">
+        <item quantity="one">~%1$d hafta</item>
+        <item quantity="other">~%1$d hafta</item>
+    </plurals>
+    <plurals name="approx_months">
+        <item quantity="one">~%1$d ay</item>
+        <item quantity="other">~%1$d ay</item>
+    </plurals>
+
+    <string name="ago_today">bugün</string>
+    <string name="ago_yesterday">dün</string>
+    <plurals name="ago_days">
+        <item quantity="one">%1$d gün önce</item>
+        <item quantity="other">%1$d gün önce</item>
+    </plurals>
 </resources>

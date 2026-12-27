@@ -34,4 +34,64 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+
+    <string name="thousands_separator">,</string>
+
+    <!-- Tracked items -->
+    <string name="item_insurance">Insurance</string>
+    <string name="item_kasko">Kasko</string>
+    <string name="item_vehicle_inspection">Vehicle inspection</string>
+    <string name="item_oil_change">Oil change</string>
+    <string name="item_mtv">MTV</string>
+    <string name="item_mtv_january">MTV (January)</string>
+    <string name="item_mtv_july">MTV (July)</string>
+
+    <!-- Status chips -->
+    <plurals name="chip_days_overdue">
+        <item quantity="one">%1$d day overdue</item>
+        <item quantity="other">%1$d days overdue</item>
+    </plurals>
+    <string name="chip_today">Today</string>
+    <string name="chip_tomorrow">Tomorrow</string>
+    <plurals name="chip_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="chip_km_limit_reached">Km limit reached</string>
+    <string name="chip_km_left">%1$s km left</string>
+
+    <!-- Item subtitles -->
+    <string name="sub_was_due">Was due %1$s</string>
+    <plurals name="sub_ok">
+        <item quantity="one">%1$s · %2$d day</item>
+        <item quantity="other">%1$s · %2$d days</item>
+    </plurals>
+    <string name="oil_sub_km_past">%1$s km past the %2$s km limit</string>
+    <string name="oil_sub_estimate">%1$s · around %2$s</string>
+    <string name="oil_sub_no_estimate_time_limit">No estimate yet · due at %1$s km or by %2$s</string>
+    <string name="oil_sub_time_limit">Time limit · by %1$s</string>
+    <string name="oil_sub_km_only">No estimate yet · due at %1$s km</string>
+    <string name="oil_km_since_last_change">%1$s / %2$s km since last change</string>
+    <string name="oil_km_no_estimate">%1$s / %2$s km · add another km entry to get a date estimate</string>
+
+    <string name="approx_now">now</string>
+    <plurals name="approx_days">
+        <item quantity="one">~%1$d day</item>
+        <item quantity="other">~%1$d days</item>
+    </plurals>
+    <plurals name="approx_weeks">
+        <item quantity="one">~%1$d week</item>
+        <item quantity="other">~%1$d weeks</item>
+    </plurals>
+    <plurals name="approx_months">
+        <item quantity="one">~%1$d month</item>
+        <item quantity="other">~%1$d months</item>
+    </plurals>
+
+    <string name="ago_today">today</string>
+    <string name="ago_yesterday">yesterday</string>
+    <plurals name="ago_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>
