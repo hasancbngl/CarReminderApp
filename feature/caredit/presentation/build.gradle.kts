@@ -7,5 +7,8 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.caredit.domain)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+        }
     }
 }

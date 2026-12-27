@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_add_car">Add car</string>
+    <string name="title_edit_car">Edit car</string>
+    <string name="close">Close</string>
+    <string name="save">Save</string>
+    <string name="save_car">Save car</string>
+    <string name="save_changes">Save changes</string>
+    <string name="delete_car">Delete car</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="optional">Optional</string>
+    <string name="km">km</string>
+    <string name="months_suffix">mo</string>
+
+    <plurals name="check_fields">
+        <item quantity="one">Check %1$d field.</item>
+        <item quantity="other">Check %1$d fields.</item>
+    </plurals>
+    <string name="check_fields_body">Fix the fields marked in red to save.</string>
+
+    <string name="section_car">Car</string>
+    <string name="plate">Plate</string>
+    <string name="name">Name or model</string>
+
+    <string name="section_insurance">Insurance &amp; kasko</string>
+    <string name="insurance_end">Insurance end date</string>
+    <string name="have_kasko">I have kasko</string>
+    <string name="have_kasko_sub">Optional. Tracked as its own item</string>
+    <string name="kasko_end">Kasko end date</string>
+
+    <string name="section_inspection">Vehicle inspection</string>
+    <string name="inspection_next">Next vehicle inspection date</string>
+    <string name="inspection_interval">Inspection interval</string>
+    <plurals name="interval_years">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+
+    <string name="section_oil">Oil change</string>
+    <string name="oil_interval">Interval</string>
+    <string name="oil_time_limit">Time limit</string>
+    <string name="oil_last_km">Km at last oil change</string>
+    <string name="oil_last_date">Date of last oil change</string>
+    <string name="oil_last_date_help">Defaults to today</string>
+
+    <string name="section_km">Km</string>
+    <string name="current_km">Current km</string>
+    <string name="current_km_help_add">Saved as your first km entry</string>
+    <string name="current_km_help_edit">Saving a higher value adds a km entry for today</string>
+
+    <string name="section_mtv">MTV</string>
+    <string name="track_mtv">Track MTV</string>
+    <string name="track_mtv_on">Next payment: %1$s. Two payments a year, 31 January and 31 July</string>
+    <string name="track_mtv_off">No MTV reminders for this car</string>
+
+    <string name="error_plate_empty">Enter the plate</string>
+    <string name="error_plate_format">Enter a plate like 34 ABC 123</string>
+    <string name="error_plate_taken">You already added a car with this plate</string>
+    <string name="error_name_empty">Enter a name or model</string>
+    <string name="error_insurance_missing">Pick the insurance end date</string>
+    <string name="error_kasko_missing">Pick the kasko end date, or turn kasko off</string>
+    <string name="error_inspection_missing">Pick the next inspection date</string>
+    <string name="error_interval_missing">Enter the interval, e.g. %1$s</string>
+    <string name="error_interval_range">Use a value between %1$s and %2$s km</string>
+    <string name="error_months_range">Use 1 to 36 months, or leave empty</string>
+    <string name="error_oil_km_missing">Enter the km at your last oil change</string>
+    <string name="error_oil_date_missing">Pick the date of the last oil change</string>
+    <string name="error_date_future">This date can’t be in the future</string>
+    <string name="error_current_km_missing">Enter the current km</string>
+    <string name="error_current_km_below_oil">Can’t be lower than the km at the last oil change</string>
+    <string name="error_current_km_below_last">Can’t be lower than your last entry (%1$s km)</string>
+
+    <string name="delete_title">Delete this car?</string>
+    <string name="delete_body">%1$s · %2$s and %3$s will be removed from this phone. This can’t be undone.</string>
+    <plurals name="history_records">
+        <item quantity="one">%1$d history record</item>
+        <item quantity="other">%1$d history records</item>
+    </plurals>
+
+    <string name="car_added">%1$s added</string>
+    <string name="car_deleted">%1$s deleted</string>
+    <string name="changes_saved">Changes saved</string>
+</resources>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_add_car">Araç ekle</string>
+    <string name="title_edit_car">Aracı düzenle</string>
+    <string name="close">Kapat</string>
+    <string name="save">Kaydet</string>
+    <string name="save_car">Aracı kaydet</string>
+    <string name="save_changes">Değişiklikleri kaydet</string>
+    <string name="delete_car">Aracı sil</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">İptal</string>
+    <string name="optional">İsteğe bağlı</string>
+    <string name="km">km</string>
+    <string name="months_suffix">ay</string>
+
+    <plurals name="check_fields">
+        <item quantity="one">%1$d alanı kontrol edin.</item>
+        <item quantity="other">%1$d alanı kontrol edin.</item>
+    </plurals>
+    <string name="check_fields_body">Kaydetmek için kırmızıyla işaretli alanları düzeltin.</string>
+
+    <string name="section_car">Araç</string>
+    <string name="plate">Plaka</string>
+    <string name="name">Ad veya model</string>
+
+    <string name="section_insurance">Sigorta ve kasko</string>
+    <string name="insurance_end">Sigorta bitiş tarihi</string>
+    <string name="have_kasko">Kaskom var</string>
+    <string name="have_kasko_sub">İsteğe bağlı. Ayrı bir kalem olarak takip edilir</string>
+    <string name="kasko_end">Kasko bitiş tarihi</string>
+
+    <string name="section_inspection">Araç muayenesi</string>
+    <string name="inspection_next">Sonraki muayene tarihi</string>
+    <string name="inspection_interval">Muayene aralığı</string>
+    <plurals name="interval_years">
+        <item quantity="one">%1$d yıl</item>
+        <item quantity="other">%1$d yıl</item>
+    </plurals>
+
+    <string name="section_oil">Yağ değişimi</string>
+    <string name="oil_interval">Aralık</string>
+    <string name="oil_time_limit">Süre sınırı</string>
+    <string name="oil_last_km">Son yağ değişimindeki km</string>
+    <string name="oil_last_date">Son yağ değişimi tarihi</string>
+    <string name="oil_last_date_help">Varsayılan: bugün</string>
+
+    <string name="section_km">Km</string>
+    <string name="current_km">Güncel km</string>
+    <string name="current_km_help_add">İlk km girişiniz olarak kaydedilir</string>
+    <string name="current_km_help_edit">Daha yüksek bir değer bugün için km girişi ekler</string>
+
+    <string name="section_mtv">MTV</string>
+    <string name="track_mtv">MTV’yi takip et</string>
+    <string name="track_mtv_on">Sonraki ödeme: %1$s. Yılda iki ödeme, 31 Ocak ve 31 Temmuz</string>
+    <string name="track_mtv_off">Bu araç için MTV hatırlatıcısı yok</string>
+
+    <string name="error_plate_empty">Plakayı girin</string>
+    <string name="error_plate_format">34 ABC 123 gibi bir plaka girin</string>
+    <string name="error_plate_taken">Bu plakayla zaten bir araç eklediniz</string>
+    <string name="error_name_empty">Bir ad veya model girin</string>
+    <string name="error_insurance_missing">Sigorta bitiş tarihini seçin</string>
+    <string name="error_kasko_missing">Kasko bitiş tarihini seçin ya da kaskoyu kapatın</string>
+    <string name="error_inspection_missing">Sonraki muayene tarihini seçin</string>
+    <string name="error_interval_missing">Aralığı girin, örn. %1$s</string>
+    <string name="error_interval_range">%1$s ile %2$s km arasında bir değer girin</string>
+    <string name="error_months_range">1 ile 36 ay arası girin ya da boş bırakın</string>
+    <string name="error_oil_km_missing">Son yağ değişimindeki km’yi girin</string>
+    <string name="error_oil_date_missing">Son yağ değişimi tarihini seçin</string>
+    <string name="error_date_future">Bu tarih gelecekte olamaz</string>
+    <string name="error_current_km_missing">Güncel km’yi girin</string>
+    <string name="error_current_km_below_oil">Son yağ değişimindeki km’den düşük olamaz</string>
+    <string name="error_current_km_below_last">Son girişinizden düşük olamaz (%1$s km)</string>
+
+    <string name="delete_title">Bu araç silinsin mi?</string>
+    <string name="delete_body">%1$s · %2$s ve %3$s bu telefondan silinecek. Bu işlem geri alınamaz.</string>
+    <plurals name="history_records">
+        <item quantity="one">%1$d geçmiş kaydı</item>
+        <item quantity="other">%1$d geçmiş kaydı</item>
+    </plurals>
+
+    <string name="car_added">%1$s eklendi</string>
+    <string name="car_deleted">%1$s silindi</string>
+    <string name="changes_saved">Değişiklikler kaydedildi</string>
+</resources>
