@@ -58,7 +58,7 @@ fun CarDetailRoot(
     onBack: () -> Unit,
     onHistoryClick: (Long) -> Unit,
     onEditClick: (Long) -> Unit,
-    onUpdateKmClick: (Long) -> Unit,
+    kmUpdateSheet: @Composable (carId: Long, sessionKey: Int, onDismiss: () -> Unit) -> Unit,
     viewModel: CarDetailViewModel = koinViewModel(),
     snackbarController: SnackbarController = koinInject(),
 ) {
@@ -79,8 +79,11 @@ fun CarDetailRoot(
         onBack = onBack,
         onHistoryClick = { onHistoryClick(state.carId) },
         onEditClick = { onEditClick(state.carId) },
-        onUpdateKmClick = { onUpdateKmClick(state.carId) },
+        onUpdateKmClick = { viewModel.onAction(CarDetailAction.OnUpdateKmClick) },
     )
+    state.kmSheetSession?.let { session ->
+        kmUpdateSheet(state.carId, session) { viewModel.onAction(CarDetailAction.OnKmSheetDismiss) }
+    }
 }
 
 @Composable

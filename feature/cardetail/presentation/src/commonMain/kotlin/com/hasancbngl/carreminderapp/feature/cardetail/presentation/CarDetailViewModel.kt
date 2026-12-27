@@ -57,6 +57,10 @@ class CarDetailViewModel(
     private var pendingMarkDone: TrackedItemType? =
         savedStateHandle.get<String>(MARK_DONE_KEY)?.let { name -> TrackedItemType.entries.firstOrNull { it.name == name } }
 
+    /** Open the km update sheet once loaded (from the "Update km" notification action). */
+    private var pendingKmUpdate: Boolean = savedStateHandle.get<Boolean>(UPDATE_KM_KEY) == true
+    private var kmSheetCounter = 0
+
     val sheetKm = TextFieldState()
     val sheetNote = TextFieldState()
 
@@ -80,6 +84,10 @@ class CarDetailViewModel(
                         pendingMarkDone = null
                         openSheet(it)
                     }
+                    if (pendingKmUpdate) {
+                        pendingKmUpdate = false
+                        openKmSheet()
+                    }
                 }
             }
         }
@@ -97,6 +105,8 @@ class CarDetailViewModel(
             }
             CarDetailAction.OnSheetSave -> saveSheet()
             CarDetailAction.OnSheetDismiss -> _state.update { it.copy(sheet = null) }
+            CarDetailAction.OnUpdateKmClick -> openKmSheet()
+            CarDetailAction.OnKmSheetDismiss -> _state.update { it.copy(kmSheetSession = null) }
         }
     }
 
@@ -122,6 +132,10 @@ class CarDetailViewModel(
                 },
             )
         }
+    }
+
+    private fun openKmSheet() {
+        _state.update { it.copy(sheet = null, kmSheetSession = ++kmSheetCounter) }
     }
 
     private fun openSheet(type: TrackedItemType) {
@@ -213,5 +227,6 @@ class CarDetailViewModel(
     companion object {
         const val CAR_ID_KEY = "carId"
         const val MARK_DONE_KEY = "markDone"
+        const val UPDATE_KM_KEY = "updateKm"
     }
 }

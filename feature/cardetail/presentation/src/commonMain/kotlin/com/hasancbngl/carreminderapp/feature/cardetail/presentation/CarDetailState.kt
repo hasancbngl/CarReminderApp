@@ -28,6 +28,8 @@ data class CarDetailState(
     val hasKasko: Boolean = true,
     val isMtvEnabled: Boolean = true,
     val sheet: MarkDoneSheetUi? = null,
+    /** Non-null while the km update sheet is open; changes on every opening. */
+    val kmSheetSession: Int? = null,
 )
 
 /** The mark-done sheet for [item]. Km and note fields live in the ViewModel. */
@@ -45,6 +47,8 @@ sealed interface CarDetailAction {
     data class OnDoneDateChange(val date: LocalDate) : CarDetailAction
     data object OnSheetSave : CarDetailAction
     data object OnSheetDismiss : CarDetailAction
+    data object OnUpdateKmClick : CarDetailAction
+    data object OnKmSheetDismiss : CarDetailAction
 }
 
 sealed interface CarDetailEvent {

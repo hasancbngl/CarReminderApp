@@ -7,5 +7,8 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.kmupdate.domain)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+        }
     }
 }

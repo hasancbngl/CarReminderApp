@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_km">Km güncelle</string>
+    <string name="plate_and_name">%1$s · %2$s</string>
+    <string name="current_km">Güncel km</string>
+    <string name="km">km</string>
+    <string name="last_entry">Son giriş: %2$s tarihinde %1$s km</string>
+    <string name="error_km_missing">Güncel km’nizi girin</string>
+    <string name="error_km_below_last">Son girişinizden düşük olamaz (%1$s km)</string>
+    <string name="cancel">İptal</string>
+    <string name="save">Kaydet</string>
+    <string name="km_updated">Km %1$s km olarak güncellendi</string>
+</resources>

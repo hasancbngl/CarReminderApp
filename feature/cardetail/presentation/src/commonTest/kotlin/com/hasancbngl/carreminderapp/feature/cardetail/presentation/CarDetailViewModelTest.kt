@@ -226,3 +226,49 @@ class CarDetailViewModelTest {
         vm.events.test { assertThat(awaitItem()).isEqualTo(CarDetailEvent.NotFound) }
     }
 }
+
+class CarDetailKmSheetTest {
+    private val dispatcher = UnconfinedTestDispatcher()
+    private val repository = FakeCarRepository()
+
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    private val car = Car(
+        id = 1, plate = "35 IZM 482", name = "Renault Megane 2020",
+        insuranceEndDate = LocalDate(2027, 4, 20), kaskoEndDate = null,
+        nextInspectionDate = LocalDate(2027, 11, 2), inspectionInterval = InspectionInterval.TWO_YEARS,
+        oilChangeIntervalKm = 10_000, oilChangeTimeLimitMonths = 12, lastOilChangeKm = 70_000,
+        lastOilChangeDate = LocalDate(2026, 7, 15), isMtvEnabled = false,
+    )
+
+    private fun viewModel(updateKm: Boolean = false) = CarDetailViewModel(
+        SavedStateHandle(mapOf(CarDetailViewModel.CAR_ID_KEY to 1L, CarDetailViewModel.UPDATE_KM_KEY to updateKm)),
+        repository, SnackbarController(TestScope(dispatcher)), FixedClock.at(PROTOTYPE_TODAY), TEST_TIME_ZONE,
+    )
+
+    @Test
+    fun everyOpeningOfTheKmSheetGetsANewSessionAndDismissClosesIt() {
+        repository.put(car, KmEntry(id = 1, carId = 1, km = 74_000, date = LocalDate(2026, 12, 1)))
+        val vm = viewModel()
+
+        vm.onAction(CarDetailAction.OnUpdateKmClick)
+        val first = vm.state.value.kmSheetSession
+        vm.onAction(CarDetailAction.OnKmSheetDismiss)
+        assertThat(vm.state.value.kmSheetSession).isNull()
+        vm.onAction(CarDetailAction.OnUpdateKmClick)
+
+        assertThat(first).isNotNull()
+        assertThat(vm.state.value.kmSheetSession == first).isFalse()
+    }
+
+    @Test
+    fun theUpdateKmArgumentOpensTheKmSheetOnLoad() {
+        repository.put(car, KmEntry(id = 1, carId = 1, km = 74_000, date = LocalDate(2026, 12, 1)))
+
+        assertThat(viewModel(updateKm = true).state.value.kmSheetSession).isNotNull()
+    }
+}

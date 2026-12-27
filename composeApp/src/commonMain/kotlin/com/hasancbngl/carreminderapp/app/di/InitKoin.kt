@@ -6,6 +6,7 @@ import com.hasancbngl.carreminderapp.feature.carlist.presentation.di.carListPres
 import com.hasancbngl.carreminderapp.feature.caredit.presentation.di.carEditPresentationModule
 import com.hasancbngl.carreminderapp.feature.cardetail.presentation.di.carDetailPresentationModule
 import com.hasancbngl.carreminderapp.feature.history.presentation.di.historyPresentationModule
+import com.hasancbngl.carreminderapp.feature.kmupdate.presentation.di.kmUpdatePresentationModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -26,6 +27,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             carEditPresentationModule,
             carDetailPresentationModule,
             historyPresentationModule,
+            kmUpdatePresentationModule,
         )
     }
 }
