@@ -16,6 +16,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             // core
             coreDatabaseModule,
             coreDataModule,
+            appModule,
             // feature modules are added here as they are created
         )
     }

@@ -92,4 +92,6 @@
         <item quantity="one">%1$d gün önce</item>
         <item quantity="other">%1$d gün önce</item>
     </plurals>
+
+    <string name="snackbar_undo">Geri al</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-launch notification rationale -->
+    <string name="rationale_title">Get reminders?</string>
+    <string name="rationale_body">We’ll remind you 14, 7 and 3 days before each due date, at %1$s. Nothing leaves your phone.</string>
+    <string name="rationale_not_now">Not now</string>
+    <string name="rationale_continue">Continue</string>
+    <string name="reminders_on">Reminders are on</string>
+</resources>
