@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">Geçmiş</string>
+    <string name="back">Geri</string>
+    <string name="plate_and_name">%1$s · %2$s</string>
+    <string name="filter_all">Tümü</string>
+    <string name="empty_title">Henüz geçmiş yok</string>
+    <string name="empty_body">Bir şeyi yapıldı olarak işaretlediğinizde tarihi, km’si ve notuyla burada saklanır.</string>
+    <string name="no_matches_title">%1$s kaydı yok</string>
+    <string name="no_matches_body">Bu filtreye uyan kayıt yok.</string>
+    <string name="show_all">Tümünü göster</string>
+    <string name="record_meta_km">%1$s · %2$s km</string>
+    <string name="edit_record">Kaydı düzenle</string>
+    <string name="type_and_plate">%1$s · %2$s</string>
+    <string name="date">Tarih</string>
+    <string name="km">km</string>
+    <string name="km_label">Km</string>
+    <string name="km_optional">Km (isteğe bağlı)</string>
+    <string name="note_optional">Not (isteğe bağlı)</string>
+    <string name="edit_hint">Bir kaydı düzenlemek ya da silmek son tarihleri değiştirmez. Bir tarihi düzeltmek için aracı düzenleyin.</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">İptal</string>
+    <string name="save">Kaydet</string>
+    <string name="error_date_future">Bu tarih gelecekte olamaz</string>
+    <string name="error_oil_km_missing">Yağ değişimi kayıtlarında km gerekli</string>
+    <string name="record_updated">Kayıt güncellendi</string>
+    <string name="record_deleted">Kayıt silindi</string>
+</resources>

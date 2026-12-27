@@ -26,6 +26,10 @@ fun LocalDate.toShortDateText(): String = formatDate(this, stringArrayResource(R
 @Composable
 fun LocalDate.toLongDateText(): String = formatDate(this, stringArrayResource(Res.array.months_long))
 
+/** "December 2026" / "Aralık 2026": the month headers in History. */
+@Composable
+fun LocalDate.toMonthYearText(): String = formatMonthYear(this, stringArrayResource(Res.array.months_long))
+
 /** "9 Jan": day and short month, for dates in the current context year. */
 @Composable
 fun LocalDate.toDayMonthText(): String = formatDayMonth(this, stringArrayResource(Res.array.months_short))
@@ -38,6 +42,11 @@ fun LocalTime.toTimeText(): String = formatTime(this)
 internal fun formatDate(date: LocalDate, monthNames: List<String>): String {
     require(monthNames.size == 12) { "Expected 12 month names, got ${monthNames.size}" }
     return "${date.day} ${monthNames[date.month.ordinal]} ${date.year}"
+}
+
+internal fun formatMonthYear(date: LocalDate, monthNames: List<String>): String {
+    require(monthNames.size == 12) { "Expected 12 month names, got ${monthNames.size}" }
+    return "${monthNames[date.month.ordinal]} ${date.year}"
 }
 
 internal fun formatDayMonth(date: LocalDate, monthNames: List<String>): String {

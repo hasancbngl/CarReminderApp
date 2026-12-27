@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history">History</string>
+    <string name="back">Back</string>
+    <string name="plate_and_name">%1$s · %2$s</string>
+    <string name="filter_all">All</string>
+    <string name="empty_title">No history yet</string>
+    <string name="empty_body">Every time you mark something done, it’s saved here with its date, km and note.</string>
+    <string name="no_matches_title">No %1$s records</string>
+    <string name="no_matches_body">Nothing matches this filter yet.</string>
+    <string name="show_all">Show all</string>
+    <string name="record_meta_km">%1$s · %2$s km</string>
+    <string name="edit_record">Edit record</string>
+    <string name="type_and_plate">%1$s · %2$s</string>
+    <string name="date">Date</string>
+    <string name="km">km</string>
+    <string name="km_label">Km</string>
+    <string name="km_optional">Km (optional)</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="edit_hint">Editing or deleting a record doesn’t change due dates. To fix a due date, edit the car.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="error_date_future">This date can’t be in the future</string>
+    <string name="error_oil_km_missing">Oil change records need a km value</string>
+    <string name="record_updated">Record updated</string>
+    <string name="record_deleted">Record deleted</string>
+</resources>

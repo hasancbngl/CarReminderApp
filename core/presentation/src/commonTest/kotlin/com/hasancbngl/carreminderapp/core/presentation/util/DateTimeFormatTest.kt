@@ -79,4 +79,10 @@ class DateTimeFormatTest {
     fun `seconds and nanoseconds are not shown`() {
         assertThat(formatTime(LocalTime(10, 0, 59, 999_999_999))).isEqualTo("10:00")
     }
+
+    @Test
+    fun `month headers and day-month dates use the given names`() {
+        assertThat(formatMonthYear(LocalDate(2026, 12, 18), turkishLong)).isEqualTo("Aralık 2026")
+        assertThat(formatDayMonth(LocalDate(2027, 1, 9), english)).isEqualTo("9 Jan")
+    }
 }

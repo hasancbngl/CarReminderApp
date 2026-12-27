@@ -10,6 +10,8 @@ import com.hasancbngl.carreminderapp.feature.cardetail.presentation.CarDetailRou
 import com.hasancbngl.carreminderapp.feature.cardetail.presentation.carDetailGraph
 import com.hasancbngl.carreminderapp.feature.caredit.presentation.CarEditRoute
 import com.hasancbngl.carreminderapp.feature.caredit.presentation.carEditGraph
+import com.hasancbngl.carreminderapp.feature.history.presentation.HistoryRoute
+import com.hasancbngl.carreminderapp.feature.history.presentation.historyGraph
 
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
@@ -26,10 +28,11 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         )
         carDetailGraph(
             onBack = { navController.popBackStack() },
-            onHistoryClick = { },
+            onHistoryClick = { navController.navigate(HistoryRoute(it)) },
             onEditClick = { navController.navigate(CarEditRoute(it)) },
             onUpdateKmClick = { },
         )
+        historyGraph(onBack = { navController.popBackStack() })
         carEditGraph(
             onClose = { navController.popBackStack() },
             onDeleted = { navController.popBackStack(CarListRoute, inclusive = false) },
