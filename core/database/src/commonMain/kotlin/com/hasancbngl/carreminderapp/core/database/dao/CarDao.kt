@@ -25,4 +25,7 @@ interface CarDao {
 
     @Query("SELECT * FROM cars WHERE id = :id")
     fun observeById(id: Long): Flow<CarEntity?>
+
+    @Query("SELECT * FROM cars WHERE id = :id")
+    suspend fun getById(id: Long): CarEntity?
 }

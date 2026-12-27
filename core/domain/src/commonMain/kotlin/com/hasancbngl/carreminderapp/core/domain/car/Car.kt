@@ -11,8 +11,8 @@ import kotlinx.datetime.LocalDate
  * @property id `0` for a car that has not been saved yet.
  * @property kaskoEndDate `null` when the car has no kasko; the kasko item is hidden then.
  * @property oilChangeTimeLimitMonths optional time limit; `null` means only the km limit applies.
- * @property mtvJanuaryPaidYear year whose January MTV half was marked paid, `null` if never.
- * @property mtvJulyPaidYear year whose July MTV half was marked paid, `null` if never.
+ * @property mtvNextDueDate the next unpaid MTV half (31 January or 31 July). Set by the repository
+ * when MTV is on, moved forward 6 months on "Mark paid", `null` while MTV is off.
  */
 data class Car(
     val id: Long = 0,
@@ -27,6 +27,5 @@ data class Car(
     val lastOilChangeKm: Int,
     val lastOilChangeDate: LocalDate,
     val isMtvEnabled: Boolean,
-    val mtvJanuaryPaidYear: Int? = null,
-    val mtvJulyPaidYear: Int? = null,
+    val mtvNextDueDate: LocalDate? = null,
 )

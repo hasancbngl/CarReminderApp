@@ -38,7 +38,7 @@ class CarDaoIntegrationTest {
         val car = carEntity(plate = "06 İĞŞ 07", name = "Işıl 🚗👨‍👩‍👧‍👦").copy(
             kaskoEndDate = null,
             oilChangeTimeLimitMonths = null,
-            mtvJulyPaidYear = null,
+            mtvNextDueDate = null,
         )
         val id = carDao.insert(car)
 

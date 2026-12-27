@@ -22,8 +22,7 @@ fun carEntity(
     lastOilChangeKm = 84_000,
     lastOilChangeDate = LocalDate(2026, 9, 1),
     isMtvEnabled = true,
-    mtvJanuaryPaidYear = null,
-    mtvJulyPaidYear = 2026,
+    mtvNextDueDate = LocalDate(2027, 1, 31),
 )
 
 fun kmEntryEntity(carId: Long, km: Int, date: LocalDate) =

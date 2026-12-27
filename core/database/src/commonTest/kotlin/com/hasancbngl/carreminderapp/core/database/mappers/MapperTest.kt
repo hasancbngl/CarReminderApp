@@ -27,8 +27,7 @@ class MapperTest {
         lastOilChangeKm = 84_000,
         lastOilChangeDate = LocalDate(2026, 9, 1),
         isMtvEnabled = true,
-        mtvJanuaryPaidYear = 2026,
-        mtvJulyPaidYear = 2025,
+        mtvNextDueDate = LocalDate(2027, 7, 31),
     )
 
     @Test
@@ -51,8 +50,7 @@ class MapperTest {
             kaskoEndDate = null,
             oilChangeTimeLimitMonths = null,
             isMtvEnabled = false,
-            mtvJanuaryPaidYear = null,
-            mtvJulyPaidYear = null,
+            mtvNextDueDate = null,
         )
         assertThat(bare.toCarEntity().toCar()).isEqualTo(bare)
     }

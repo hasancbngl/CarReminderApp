@@ -5,7 +5,6 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
 import com.hasancbngl.carreminderapp.core.database.CarReminderDatabase
 import com.hasancbngl.carreminderapp.core.database.carEntity
 import com.hasancbngl.carreminderapp.core.database.createInMemoryDatabase
@@ -33,57 +32,66 @@ class KmEntryDaoIntegrationTest {
     }
 
     @Test
-    fun latestEntryIsTheOneWithTheLatestDateEvenIfSavedEarlier() = runTest {
+    fun entriesAreNewestFirstByDateEvenIfABackDatedEntryIsSavedLater() = runTest {
         val car = db.carDao().insert(carEntity())
         kmDao.insert(kmEntryEntity(car, 90_000, LocalDate(2026, 12, 20)))
-        kmDao.insert(kmEntryEntity(car, 89_000, LocalDate(2026, 12, 1))) // back-dated entry saved later
+        kmDao.insert(kmEntryEntity(car, 89_000, LocalDate(2026, 12, 1)))
 
-        assertThat(kmDao.observeLatestForCar(car).first()?.km).isEqualTo(90_000)
-        assertThat(kmDao.observeLatestPerCar().first().map { it.km }).containsExactly(90_000)
+        assertThat(kmDao.observeForCar(car).first().map { it.km }).containsExactly(90_000, 89_000)
+        assertThat(kmDao.getForCar(car).map { it.km }).containsExactly(90_000, 89_000)
     }
 
     @Test
-    fun onTheSameDateTheEntrySavedLastWins() = runTest {
+    fun onTheSameDateTheEntrySavedLastComesFirst() = runTest {
         val car = db.carDao().insert(carEntity())
         val date = LocalDate(2026, 12, 18)
         kmDao.insert(kmEntryEntity(car, 89_400, date))
         kmDao.insert(kmEntryEntity(car, 89_450, date))
 
-        assertThat(kmDao.observeLatestForCar(car).first()?.km).isEqualTo(89_450)
-        assertThat(kmDao.observeLatestPerCar().first().map { it.km }).containsExactly(89_450)
+        assertThat(kmDao.observeForCar(car).first().map { it.km }).containsExactly(89_450, 89_400)
     }
 
     @Test
-    fun latestPerCarReturnsExactlyOneEntryPerCarAndSkipsCarsWithoutEntries() = runTest {
+    fun allEntriesAreGroupedByCarAndNewestFirstWithinACar() = runTest {
         val a = db.carDao().insert(carEntity(plate = "A"))
         val b = db.carDao().insert(carEntity(plate = "B"))
-        db.carDao().insert(carEntity(plate = "NO KM"))
-        kmDao.insert(kmEntryEntity(a, 100, LocalDate(2026, 12, 1)))
         kmDao.insert(kmEntryEntity(b, 5_000, LocalDate(2026, 12, 5)))
+        kmDao.insert(kmEntryEntity(a, 100, LocalDate(2026, 12, 1)))
         kmDao.insert(kmEntryEntity(a, 300, LocalDate(2026, 12, 10)))
-        kmDao.insert(kmEntryEntity(b, 4_000, LocalDate(2026, 11, 1)))
 
-        val latest = kmDao.observeLatestPerCar().first()
-
-        assertThat(latest.map { it.carId to it.km }).containsExactly(a to 300, b to 5_000)
+        assertThat(kmDao.observeAll().first().map { it.carId to it.km })
+            .containsExactly(a to 300, a to 100, b to 5_000)
     }
 
     @Test
-    fun carWithoutEntriesHasNoLatestEntry() = runTest {
+    fun updateChangesTheEntryAndAMissingEntryReportsZeroRows() = runTest {
         val car = db.carDao().insert(carEntity())
+        val id = kmDao.insert(kmEntryEntity(car, 1, LocalDate(2026, 1, 1)))
 
-        assertThat(kmDao.observeLatestForCar(car).first()).isNull()
-        assertThat(kmDao.observeLatestPerCar().first()).isEmpty()
+        assertThat(kmDao.update(kmEntryEntity(car, 2, LocalDate(2026, 1, 1)).copy(id = id))).isEqualTo(1)
+        assertThat(kmDao.getForCar(car).map { it.km }).containsExactly(2)
+        assertThat(kmDao.update(kmEntryEntity(car, 2, LocalDate(2026, 1, 1)).copy(id = 99))).isEqualTo(0)
     }
 
     @Test
-    fun entriesOfACarAreListedNewestFirst() = runTest {
-        val car = db.carDao().insert(carEntity())
-        kmDao.insert(kmEntryEntity(car, 1, LocalDate(2026, 1, 1)))
-        kmDao.insert(kmEntryEntity(car, 3, LocalDate(2026, 3, 1)))
-        kmDao.insert(kmEntryEntity(car, 2, LocalDate(2026, 2, 1)))
+    fun deleteForCarRemovesOnlyThatCarsEntriesAndInsertAllKeepsIds() = runTest {
+        val a = db.carDao().insert(carEntity(plate = "A"))
+        val b = db.carDao().insert(carEntity(plate = "B"))
+        kmDao.insert(kmEntryEntity(a, 1, LocalDate(2026, 1, 1)))
+        kmDao.insert(kmEntryEntity(b, 2, LocalDate(2026, 1, 1)))
 
-        assertThat(kmDao.observeForCar(car).first().map { it.km }).containsExactly(3, 2, 1)
+        kmDao.deleteForCar(a)
+        kmDao.insertAll(listOf(kmEntryEntity(a, 7, LocalDate(2026, 2, 1)).copy(id = 70)))
+
+        assertThat(kmDao.getForCar(a).map { it.id to it.km }).containsExactly(70L to 7)
+        assertThat(kmDao.getForCar(b).map { it.km }).containsExactly(2)
+    }
+
+    @Test
+    fun carWithoutEntriesHasAnEmptyList() = runTest {
+        val car = db.carDao().insert(carEntity())
+
+        assertThat(kmDao.observeForCar(car).first()).isEmpty()
     }
 
     @Test

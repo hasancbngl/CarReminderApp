@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "704d9c8ff4cbf3bd4d9ff4ac0ab8d56b",
+    "identityHash": "3997e85e79ec68ca52603b8e9e79a722",
     "entities": [
       {
         "tableName": "cars",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `plate` TEXT NOT NULL, `name` TEXT NOT NULL, `insuranceEndDate` INTEGER NOT NULL, `kaskoEndDate` INTEGER, `nextInspectionDate` INTEGER NOT NULL, `inspectionIntervalYears` INTEGER NOT NULL, `oilChangeIntervalKm` INTEGER NOT NULL, `oilChangeTimeLimitMonths` INTEGER, `lastOilChangeKm` INTEGER NOT NULL, `lastOilChangeDate` INTEGER NOT NULL, `isMtvEnabled` INTEGER NOT NULL, `mtvJanuaryPaidYear` INTEGER, `mtvJulyPaidYear` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `plate` TEXT NOT NULL, `name` TEXT NOT NULL, `insuranceEndDate` INTEGER NOT NULL, `kaskoEndDate` INTEGER, `nextInspectionDate` INTEGER NOT NULL, `inspectionIntervalYears` INTEGER NOT NULL, `oilChangeIntervalKm` INTEGER NOT NULL, `oilChangeTimeLimitMonths` INTEGER, `lastOilChangeKm` INTEGER NOT NULL, `lastOilChangeDate` INTEGER NOT NULL, `isMtvEnabled` INTEGER NOT NULL, `mtvNextDueDate` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -79,13 +79,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "mtvJanuaryPaidYear",
-            "columnName": "mtvJanuaryPaidYear",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "mtvJulyPaidYear",
-            "columnName": "mtvJulyPaidYear",
+            "fieldPath": "mtvNextDueDate",
+            "columnName": "mtvNextDueDate",
             "affinity": "INTEGER"
           }
         ],
@@ -240,7 +235,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '704d9c8ff4cbf3bd4d9ff4ac0ab8d56b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3997e85e79ec68ca52603b8e9e79a722')"
     ]
   }
 }

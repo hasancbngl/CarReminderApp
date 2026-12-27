@@ -9,6 +9,8 @@ import assertk.assertions.isNull
 import com.hasancbngl.carreminderapp.core.database.CarReminderDatabase
 import com.hasancbngl.carreminderapp.core.database.car
 import com.hasancbngl.carreminderapp.core.database.createInMemoryDatabase
+import com.hasancbngl.carreminderapp.core.domain.history.HistoryRecord
+import com.hasancbngl.carreminderapp.core.domain.history.HistoryType
 import com.hasancbngl.carreminderapp.core.domain.km.KmEntry
 import com.hasancbngl.carreminderapp.core.domain.util.DataError
 import com.hasancbngl.carreminderapp.core.domain.util.Result
@@ -112,14 +114,63 @@ class RoomDataSourceIntegrationTest {
     }
 
     @Test
-    fun kmEntryIsStoredAndBecomesTheLatestEntry() = runTest {
+    fun kmEntryIsStoredAndListedNewestFirst() = runTest {
         val id = insert()
-        val entry = KmEntry(carId = id, km = 89_400, date = LocalDate(2026, 12, 18))
+        val older = KmEntry(carId = id, km = 89_000, date = LocalDate(2026, 12, 1))
+        val newer = KmEntry(carId = id, km = 89_400, date = LocalDate(2026, 12, 18))
 
-        val entryId = (km.insertEntry(entry) as Result.Success).data
+        val olderId = (km.insertEntry(older) as Result.Success).data
+        val newerId = (km.insertEntry(newer) as Result.Success).data
 
-        assertThat(km.observeLatestEntry(id).first()).isEqualTo(entry.copy(id = entryId))
-        assertThat(km.observeLatestEntries().first()).containsExactly(entry.copy(id = entryId))
+        val expected = listOf(newer.copy(id = newerId), older.copy(id = olderId))
+        assertThat(km.observeEntries(id).first()).isEqualTo(expected)
+        assertThat(km.observeAllEntries().first()).isEqualTo(expected)
+        assertThat(km.getEntries(id)).isEqualTo(Result.Success(expected))
+    }
+
+    @Test
+    fun updatingAMissingKmEntryReturnsNotFound() = runTest {
+        val id = insert()
+
+        assertThat(km.updateEntry(KmEntry(id = 9, carId = id, km = 1, date = LocalDate(2026, 1, 1))))
+            .isEqualTo(Result.Error(DataError.Local.NOT_FOUND))
+    }
+
+    @Test
+    fun replacingKmEntriesPutsBackExactlyTheGivenEntriesWithTheirIds() = runTest {
+        val id = insert()
+        km.insertEntry(KmEntry(carId = id, km = 1, date = LocalDate(2026, 1, 1)))
+        val restored = listOf(KmEntry(id = 40, carId = id, km = 5, date = LocalDate(2026, 2, 1)))
+
+        assertThat(km.replaceEntries(id, restored)).isEqualTo(Result.Success(Unit))
+        assertThat(km.observeEntries(id).first()).isEqualTo(restored)
+    }
+
+    @Test
+    fun getCarReturnsTheCarOrNotFound() = runTest {
+        val id = insert()
+
+        assertThat(cars.getCar(id)).isEqualTo(Result.Success(car().copy(id = id)))
+        assertThat(cars.getCar(42)).isEqualTo(Result.Error(DataError.Local.NOT_FOUND))
+    }
+
+    @Test
+    fun historyRecordsCanBeInsertedUpdatedDeletedAndReplaced() = runTest {
+        val history = RoomHistoryRecordDataSource(db.historyRecordDao())
+        val id = insert()
+        val record = HistoryRecord(carId = id, type = HistoryType.OIL_CHANGE, date = LocalDate(2026, 9, 1), km = 84_000, note = "Shell")
+
+        val recordId = (history.insertRecord(record) as Result.Success).data
+        val edited = record.copy(id = recordId, note = "Castrol")
+        assertThat(history.updateRecord(edited)).isEqualTo(Result.Success(Unit))
+        assertThat(history.getRecords(id)).isEqualTo(Result.Success(listOf(edited)))
+
+        assertThat(history.deleteRecord(recordId)).isEqualTo(Result.Success(Unit))
+        assertThat(history.deleteRecord(recordId)).isEqualTo(Result.Error(DataError.Local.NOT_FOUND))
+        assertThat(history.updateRecord(edited)).isEqualTo(Result.Error(DataError.Local.NOT_FOUND))
+
+        assertThat(history.replaceRecords(id, listOf(edited))).isEqualTo(Result.Success(Unit))
+        assertThat(history.observeRecords(id).first()).isEqualTo(listOf(edited))
     }
 
     @Test

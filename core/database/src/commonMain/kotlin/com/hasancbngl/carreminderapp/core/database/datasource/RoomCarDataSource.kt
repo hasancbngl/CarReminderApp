@@ -22,6 +22,13 @@ class RoomCarDataSource(
     override fun observeCar(id: Long): Flow<Car?> =
         carDao.observeById(id).map { it?.toCar() }
 
+    override suspend fun getCar(id: Long): Result<Car, DataError.Local> =
+        when (val result = safeDatabaseCall { carDao.getById(id) }) {
+            is Result.Error -> result
+            is Result.Success -> result.data?.let { Result.Success(it.toCar()) }
+                ?: Result.Error(DataError.Local.NOT_FOUND)
+        }
+
     override suspend fun insertCar(car: Car): Result<Long, DataError.Local> =
         safeDatabaseCall { carDao.insert(car.copy(id = 0).toCarEntity()) }
 

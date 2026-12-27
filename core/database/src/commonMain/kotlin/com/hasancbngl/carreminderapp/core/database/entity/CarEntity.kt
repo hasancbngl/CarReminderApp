@@ -24,6 +24,6 @@ data class CarEntity(
     val lastOilChangeKm: Int,
     val lastOilChangeDate: LocalDate,
     val isMtvEnabled: Boolean,
-    val mtvJanuaryPaidYear: Int?,
-    val mtvJulyPaidYear: Int?,
+    /** Next unpaid MTV half; `null` while MTV is off. */
+    val mtvNextDueDate: LocalDate?,
 )

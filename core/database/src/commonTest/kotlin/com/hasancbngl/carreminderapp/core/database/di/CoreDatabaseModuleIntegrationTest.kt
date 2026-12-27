@@ -54,7 +54,7 @@ class CoreDatabaseModuleIntegrationTest {
         val id = (repository.addCar(car(), currentKm = 89_400, today = today) as Result.Success).data
 
         val stored = repository.observeCar(id).first()
-        assertThat(stored?.car).isEqualTo(car().copy(id = id))
+        assertThat(stored?.car).isEqualTo(car().copy(id = id, mtvNextDueDate = LocalDate(2027, 1, 31)))
         assertThat(stored?.latestKmEntry?.km).isEqualTo(89_400)
         assertThat(stored?.latestKmEntry?.date).isEqualTo(today)
 
@@ -71,6 +71,6 @@ class CoreDatabaseModuleIntegrationTest {
 
         assertThat(duplicate).isEqualTo(Result.Error(DataError.Local.ALREADY_EXISTS))
         assertThat(repository.observeCars().first().map { it.car.id }).containsExactly(first)
-        assertThat(database.kmEntryDao().observeLatestPerCar().first().map { it.km }).containsExactly(1_000)
+        assertThat(database.kmEntryDao().observeAll().first().map { it.km }).containsExactly(1_000)
     }
 }

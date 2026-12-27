@@ -17,8 +17,7 @@ fun CarEntity.toCar(): Car = Car(
     lastOilChangeKm = lastOilChangeKm,
     lastOilChangeDate = lastOilChangeDate,
     isMtvEnabled = isMtvEnabled,
-    mtvJanuaryPaidYear = mtvJanuaryPaidYear,
-    mtvJulyPaidYear = mtvJulyPaidYear,
+    mtvNextDueDate = mtvNextDueDate,
 )
 
 fun Car.toCarEntity(): CarEntity = CarEntity(
@@ -34,8 +33,7 @@ fun Car.toCarEntity(): CarEntity = CarEntity(
     lastOilChangeKm = lastOilChangeKm,
     lastOilChangeDate = lastOilChangeDate,
     isMtvEnabled = isMtvEnabled,
-    mtvJanuaryPaidYear = mtvJanuaryPaidYear,
-    mtvJulyPaidYear = mtvJulyPaidYear,
+    mtvNextDueDate = mtvNextDueDate,
 )
 
 private fun inspectionIntervalFromYears(years: Int): InspectionInterval =
