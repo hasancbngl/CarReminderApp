@@ -6,4 +6,21 @@
     <string name="rationale_not_now">Not now</string>
     <string name="rationale_continue">Continue</string>
     <string name="reminders_on">Reminders are on</string>
+
+    <!-- Notifications -->
+    <string name="channel_reminders">Reminders</string>
+    <plurals name="notif_due_title">
+        <item quantity="one">%1$s due in %2$d day</item>
+        <item quantity="other">%1$s due in %2$d days</item>
+    </plurals>
+    <string name="notif_due_body_ends">%1$s · %2$s ends on %3$s.</string>
+    <string name="notif_due_body_due">%1$s · %2$s is due on %3$s.</string>
+    <string name="notif_oil_title">Oil change soon</string>
+    <string name="notif_oil_body">%1$s is at %2$s / %3$s km since its last oil change.</string>
+    <string name="notif_km_title">What’s your km now?</string>
+    <string name="notif_km_body">A quick update keeps the oil change estimate right.</string>
+    <string name="action_mark_done">Mark done</string>
+    <string name="action_mark_paid">Mark paid</string>
+    <string name="action_open">Open</string>
+    <string name="action_update_km">Update km</string>
 </resources>

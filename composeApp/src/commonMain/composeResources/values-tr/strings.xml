@@ -5,4 +5,20 @@
     <string name="rationale_not_now">Şimdi değil</string>
     <string name="rationale_continue">Devam</string>
     <string name="reminders_on">Hatırlatıcılar açık</string>
+
+    <string name="channel_reminders">Hatırlatıcılar</string>
+    <plurals name="notif_due_title">
+        <item quantity="one">%1$s için %2$d gün kaldı</item>
+        <item quantity="other">%1$s için %2$d gün kaldı</item>
+    </plurals>
+    <string name="notif_due_body_ends">%1$s · %2$s, %3$s tarihinde bitiyor.</string>
+    <string name="notif_due_body_due">%1$s · %2$s için son tarih %3$s.</string>
+    <string name="notif_oil_title">Yağ değişimi yaklaşıyor</string>
+    <string name="notif_oil_body">%1$s son yağ değişiminden beri %2$s / %3$s km’de.</string>
+    <string name="notif_km_title">Şu an kaç km?</string>
+    <string name="notif_km_body">Kısa bir güncelleme yağ değişimi tahminini doğru tutar.</string>
+    <string name="action_mark_done">Yapıldı</string>
+    <string name="action_mark_paid">Ödendi</string>
+    <string name="action_open">Aç</string>
+    <string name="action_update_km">Km güncelle</string>
 </resources>

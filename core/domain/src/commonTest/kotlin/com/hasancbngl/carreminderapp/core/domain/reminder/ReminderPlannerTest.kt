@@ -47,7 +47,7 @@ class ReminderPlannerTest {
     private fun plan(
         vararg cars: CarWithKm,
         now: kotlin.time.Instant = morning,
-        sent: Set<String> = emptySet(),
+        sent: Map<String, kotlin.time.Instant> = emptyMap(),
         time: LocalTime = ten,
     ) = planReminders(cars.toList(), time, now, zone, sent)
 
@@ -119,7 +119,7 @@ class ReminderPlannerTest {
 
         val oil = result.reminders.single { it.content is ReminderContent.OilKm }
         assertThat(oil.fireAt).isEqualTo(at(today))
-        assertThat(result.newlySentOilAlerts).isEqualTo(setOf(oilAlertKey(1, 80_000)))
+        assertThat(result.newlySentOilAlerts).isEqualTo(mapOf(oilAlertKey(1, 80_000) to at(today)))
     }
 
     @Test
@@ -130,15 +130,25 @@ class ReminderPlannerTest {
     }
 
     @Test
-    fun anOilAlertAlreadySentForThisCycleIsNotSentAgainButANewCycleIs() {
-        val sent = setOf(oilAlertKey(1, 80_000))
+    fun anOilAlertThatAlreadyFiredIsNotSentAgainButANewCycleIs() {
+        val sent = mapOf(oilAlertKey(1, 80_000) to at(LocalDate(2026, 12, 20)))
 
         val sameCycle = plan(CarWithKm(car(), listOf(km(89_000))), sent = sent)
         val newCycle = plan(CarWithKm(car(lastOilKm = 79_000), listOf(km(88_500))), sent = sent)
 
         assertThat(sameCycle.reminders.none { it.content is ReminderContent.OilKm }).isTrue()
         assertThat(sameCycle.newlySentOilAlerts).isEmpty()
-        assertThat(newCycle.newlySentOilAlerts).isEqualTo(setOf(oilAlertKey(1, 79_000)))
+        assertThat(newCycle.newlySentOilAlerts.keys).isEqualTo(setOf(oilAlertKey(1, 79_000)))
+    }
+
+    @Test
+    fun aRememberedOilAlertStillToComeStaysAtItsTimeAcrossReschedules() {
+        val sent = mapOf(oilAlertKey(1, 80_000) to at(today))
+
+        val result = plan(CarWithKm(car(), listOf(km(89_500))), sent = sent)
+
+        assertThat(result.reminders.single { it.content is ReminderContent.OilKm }.fireAt).isEqualTo(at(today))
+        assertThat(result.newlySentOilAlerts).isEmpty()
     }
 
     @Test

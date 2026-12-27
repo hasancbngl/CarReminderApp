@@ -14,13 +14,17 @@ private const val APPLE_LANGUAGES = "AppleLanguages"
 @Composable
 internal actual fun ProvidePlatformLocale(languageTag: String?, content: @Composable () -> Unit) {
     remember(languageTag) {
-        val defaults = NSUserDefaults.standardUserDefaults
-        if (languageTag == null) {
-            defaults.removeObjectForKey(APPLE_LANGUAGES)
-        } else {
-            defaults.setObject(listOf(languageTag), APPLE_LANGUAGES)
-        }
+        applyPlatformLanguage(languageTag)
         languageTag
     }
     content()
+}
+
+internal actual fun applyPlatformLanguage(languageTag: String?) {
+    val defaults = NSUserDefaults.standardUserDefaults
+    if (languageTag == null) {
+        defaults.removeObjectForKey(APPLE_LANGUAGES)
+    } else {
+        defaults.setObject(listOf(languageTag), APPLE_LANGUAGES)
+    }
 }

@@ -1,6 +1,11 @@
 package com.hasancbngl.carreminderapp.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.hasancbngl.carreminderapp.app.deeplink.DeepLink
+import com.hasancbngl.carreminderapp.app.deeplink.DeepLinks
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -18,6 +23,7 @@ import com.hasancbngl.carreminderapp.feature.settings.presentation.settingsGraph
 
 @Composable
 fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+    val deepLink by DeepLinks.pending.collectAsState()
     NavHost(
         navController = navController,
         startDestination = CarListRoute,
@@ -40,5 +46,14 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             onClose = { navController.popBackStack() },
             onDeleted = { navController.popBackStack(CarListRoute, inclusive = false) },
         )
+    }
+    // A tapped notification: open its screen on top of the car list.
+    LaunchedEffect(deepLink) {
+        val link = deepLink ?: return@LaunchedEffect
+        navController.popBackStack(CarListRoute, inclusive = false)
+        if (link is DeepLink.CarDetail) {
+            navController.navigate(CarDetailRoute(link.carId, link.markDone?.name, link.updateKm))
+        }
+        DeepLinks.consume()
     }
 }

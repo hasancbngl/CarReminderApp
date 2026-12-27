@@ -15,7 +15,7 @@ internal actual fun ProvidePlatformLocale(languageTag: String?, content: @Compos
     val base = LocalConfiguration.current
     val configuration = remember(languageTag, base) {
         // The system resources always keep the device locale.
-        val locale = languageTag?.let(Locale::forLanguageTag) ?: Resources.getSystem().configuration.locales[0]
+        val locale = platformLocale(languageTag)
         Locale.setDefault(locale)
         Configuration(base).apply { setLocale(locale) }.also {
             @Suppress("DEPRECATION")
@@ -23,4 +23,11 @@ internal actual fun ProvidePlatformLocale(languageTag: String?, content: @Compos
         }
     }
     CompositionLocalProvider(LocalConfiguration provides configuration, content = content)
+}
+
+private fun platformLocale(languageTag: String?): Locale =
+    languageTag?.let(Locale::forLanguageTag) ?: Resources.getSystem().configuration.locales[0]
+
+internal actual fun applyPlatformLanguage(languageTag: String?) {
+    Locale.setDefault(platformLocale(languageTag))
 }

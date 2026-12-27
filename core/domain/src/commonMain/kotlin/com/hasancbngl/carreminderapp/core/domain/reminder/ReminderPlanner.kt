@@ -20,10 +20,13 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.math.ceil
 import kotlin.time.Instant
 
-/** The plan, plus the oil alerts it fires for the first time (to be remembered as sent). */
+/**
+ * The plan, plus the oil alerts it schedules for the first time with their fire time. Remember
+ * them (see [ReminderStateLocalDataSource]) so each alert goes out once per oil change cycle.
+ */
 data class ReminderPlan(
     val reminders: List<PlannedReminder>,
-    val newlySentOilAlerts: Set<String>,
+    val newlySentOilAlerts: Map<String, Instant>,
 )
 
 /**
@@ -32,7 +35,8 @@ data class ReminderPlan(
  *   and 3 days before its due date. Overdue items get no further reminders.
  * - the oil km alert when the km reaches 90% of the interval: on the day the average km/day
  *   says it will, or at the next notification time once it is reached. It goes out once per
- *   oil change cycle; [sentOilAlerts] holds the cycles already alerted.
+ *   oil change cycle: [sentOilAlerts] maps the cycles already alerted to their fire time; one
+ *   still to come is kept at that time, one in the past is not repeated.
  * - one km prompt for all cars, every 14 days after the oldest "last km entry" among them.
  */
 fun planReminders(
@@ -40,11 +44,11 @@ fun planReminders(
     time: LocalTime,
     now: Instant,
     timeZone: TimeZone,
-    sentOilAlerts: Set<String>,
+    sentOilAlerts: Map<String, Instant>,
 ): ReminderPlan {
     val today = now.toLocalDateTime(timeZone).date
     val reminders = mutableListOf<PlannedReminder>()
-    val newlySent = mutableSetOf<String>()
+    val newlySent = mutableMapOf<String, Instant>()
     fun at(date: LocalDate): Instant = date.atTime(time).toInstant(timeZone)
     fun nextNotificationTime(): Instant = at(today).takeIf { it > now } ?: at(today.plus(DatePeriod(days = 1)))
 
@@ -52,10 +56,10 @@ fun planReminders(
         val car = carWithKm.car
         trackedItems(carWithKm, today).forEach { item ->
             if (item is OilChangeItem) {
-                oilAlert(car.id, car.plate, car.lastOilChangeKm, item, today, sentOilAlerts, ::at, ::nextNotificationTime)
-                    ?.let { (reminder, sentKey) ->
+                oilAlert(car.id, car.plate, car.lastOilChangeKm, item, today, sentOilAlerts, ::at, ::nextNotificationTime, now)
+                    ?.let { (reminder, isNew) ->
                         reminders += reminder
-                        sentKey?.let(newlySent::add)
+                        if (isNew) newlySent[reminder.key] = reminder.fireAt
                     }
             }
             val due = when (item) {
@@ -95,24 +99,28 @@ private fun oilAlert(
     lastOilChangeKm: Int,
     oil: OilChangeItem,
     today: LocalDate,
-    sent: Set<String>,
+    sent: Map<String, Instant>,
     at: (LocalDate) -> Instant,
     nextNotificationTime: () -> Instant,
-): Pair<PlannedReminder, String?>? {
+    now: Instant,
+): Pair<PlannedReminder, Boolean>? {
     val key = oilAlertKey(carId, lastOilChangeKm)
-    if (key in sent || oil.kmLeft <= 0) return null
     val thresholdKm = (oil.intervalKm.toLong() * OIL_ALERT_PERCENT + 99) / 100
-    val kmToThreshold = thresholdKm - oil.kmUsed
     val content = ReminderContent.OilKm(carId, plate, oil.kmUsed, oil.intervalKm)
+    sent[key]?.let { firesAt ->
+        return if (firesAt > now) PlannedReminder(key, firesAt, content) to false else null
+    }
+    if (oil.kmLeft <= 0) return null
+    val kmToThreshold = thresholdKm - oil.kmUsed
     if (kmToThreshold <= 0) {
-        return PlannedReminder(key, nextNotificationTime(), content) to key
+        return PlannedReminder(key, nextNotificationTime(), content) to true
     }
     val average = oil.averageKmPerDay ?: return null
     val days = ceil(kmToThreshold / average)
     if (days > 36_500) return null
     val date = today.plus(DatePeriod(days = days.toInt()))
     val projected = content.copy(kmUsed = thresholdKm.toInt())
-    return PlannedReminder(key, at(date), projected) to null
+    return PlannedReminder(key, at(date), projected) to false
 }
 
 /** The first "every 14 days after the oldest last km entry" moment that is still to come. */

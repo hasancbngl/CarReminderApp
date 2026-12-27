@@ -8,6 +8,7 @@ import com.hasancbngl.carreminderapp.feature.cardetail.presentation.di.carDetail
 import com.hasancbngl.carreminderapp.feature.history.presentation.di.historyPresentationModule
 import com.hasancbngl.carreminderapp.feature.kmupdate.presentation.di.kmUpdatePresentationModule
 import com.hasancbngl.carreminderapp.feature.settings.presentation.di.settingsPresentationModule
+import com.hasancbngl.carreminderapp.app.reminder.ReminderSync
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -16,7 +17,7 @@ import org.koin.dsl.KoinAppDeclaration
  * from the `iOSApp` init on iOS (exported as `InitKoinKt.doInitKoin(config:)`).
  */
 fun initKoin(config: KoinAppDeclaration? = null) {
-    startKoin {
+    val koin = startKoin {
         config?.invoke(this)
         modules(
             // core
@@ -31,5 +32,8 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             kmUpdatePresentationModule,
             settingsPresentationModule,
         )
-    }
+    }.koin
+    onKoinStarted()
+    // Reminders follow every change to cars, km entries, mark-dones and settings.
+    koin.get<ReminderSync>().start()
 }

@@ -1,8 +1,10 @@
 package com.hasancbngl.carreminderapp.core.data.di
 
 import com.hasancbngl.carreminderapp.core.data.car.LocalCarRepository
+import com.hasancbngl.carreminderapp.core.data.reminder.DataStoreReminderStateDataSource
 import com.hasancbngl.carreminderapp.core.data.settings.DataStoreSettingsDataSource
 import com.hasancbngl.carreminderapp.core.domain.car.CarRepository
+import com.hasancbngl.carreminderapp.core.domain.reminder.ReminderStateLocalDataSource
 import com.hasancbngl.carreminderapp.core.domain.settings.SettingsLocalDataSource
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
@@ -17,4 +19,5 @@ val coreDataModule = module {
 
     singleOf(::LocalCarRepository) { bind<CarRepository>() }
     singleOf(::DataStoreSettingsDataSource) { bind<SettingsLocalDataSource>() }
+    singleOf(::DataStoreReminderStateDataSource) { bind<ReminderStateLocalDataSource>() }
 }

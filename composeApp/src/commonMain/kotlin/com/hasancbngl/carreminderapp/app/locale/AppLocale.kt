@@ -14,11 +14,7 @@ import com.hasancbngl.carreminderapp.core.domain.settings.AppLanguage
  */
 @Composable
 fun ProvideAppLocale(language: AppLanguage, content: @Composable () -> Unit) {
-    val tag = when (language) {
-        AppLanguage.DEVICE -> null
-        AppLanguage.TURKISH -> "tr"
-        AppLanguage.ENGLISH -> "en"
-    }
+    val tag = language.tag
     ProvidePlatformLocale(tag) {
         key(tag) { content() }
     }
@@ -27,3 +23,19 @@ fun ProvideAppLocale(language: AppLanguage, content: @Composable () -> Unit) {
 /** Sets the platform locale to [languageTag], or back to the device locale when `null`. */
 @Composable
 internal expect fun ProvidePlatformLocale(languageTag: String?, content: @Composable () -> Unit)
+
+private val AppLanguage.tag: String?
+    get() = when (this) {
+        AppLanguage.DEVICE -> null
+        AppLanguage.TURKISH -> "tr"
+        AppLanguage.ENGLISH -> "en"
+    }
+
+/**
+ * Applies [language] outside composition, so `getString` (notification texts, snackbars) reads
+ * the right `values` folder even while no screen is shown.
+ */
+fun applyAppLanguage(language: AppLanguage) = applyPlatformLanguage(language.tag)
+
+/** Android: `Locale.setDefault`. iOS: the app's "AppleLanguages" default. `null` = device. */
+internal expect fun applyPlatformLanguage(languageTag: String?)
