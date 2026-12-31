@@ -12,6 +12,8 @@ class FakeSettings(initial: AppSettings = AppSettings()) : SettingsLocalDataSour
     val settings = MutableStateFlow(initial)
     var permissionAskedWrites = 0
         private set
+    var onboardingCompletedWrites = 0
+        private set
 
     override fun observeSettings(): Flow<AppSettings> = settings
 
@@ -22,5 +24,10 @@ class FakeSettings(initial: AppSettings = AppSettings()) : SettingsLocalDataSour
     override suspend fun setNotificationPermissionAsked() {
         permissionAskedWrites++
         settings.update { it.copy(notificationPermissionAsked = true) }
+    }
+
+    override suspend fun setOnboardingCompleted() {
+        onboardingCompletedWrites++
+        settings.update { it.copy(onboardingCompleted = true) }
     }
 }

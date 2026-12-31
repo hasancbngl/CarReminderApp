@@ -41,10 +41,15 @@ class DataStoreSettingsDataSource(
         dataStore.edit { it[PERMISSION_ASKED] = true }
     }
 
+    override suspend fun setOnboardingCompleted() {
+        dataStore.edit { it[ONBOARDING_COMPLETED] = true }
+    }
+
     private companion object {
         val LANGUAGE = stringPreferencesKey("language")
         val NOTIFICATION_MINUTE_OF_DAY = intPreferencesKey("notification_minute_of_day")
         val PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 
     private fun Preferences.toAppSettings(): AppSettings {
@@ -58,6 +63,7 @@ class DataStoreSettingsDataSource(
                 ?.let { LocalTime(it / 60, it % 60) }
                 ?: defaults.notificationTime,
             notificationPermissionAsked = this[PERMISSION_ASKED] ?: defaults.notificationPermissionAsked,
+            onboardingCompleted = this[ONBOARDING_COMPLETED] ?: defaults.onboardingCompleted,
         )
     }
 }

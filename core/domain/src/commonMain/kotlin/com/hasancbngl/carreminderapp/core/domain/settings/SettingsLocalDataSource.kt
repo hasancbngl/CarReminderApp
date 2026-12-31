@@ -12,4 +12,6 @@ interface SettingsLocalDataSource {
     suspend fun setNotificationTime(time: LocalTime)
 
     suspend fun setNotificationPermissionAsked()
+
+    suspend fun setOnboardingCompleted()
 }

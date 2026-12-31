@@ -47,10 +47,27 @@ class DataStoreSettingsDataSourceTest {
         source.setLanguage(AppLanguage.TURKISH)
         source.setNotificationTime(LocalTime(23, 59))
         source.setNotificationPermissionAsked()
+        source.setOnboardingCompleted()
 
         assertThat(source.observeSettings().first()).isEqualTo(
-            AppSettings(AppLanguage.TURKISH, LocalTime(23, 59), notificationPermissionAsked = true),
+            AppSettings(
+                AppLanguage.TURKISH,
+                LocalTime(23, 59),
+                notificationPermissionAsked = true,
+                onboardingCompleted = true,
+            ),
         )
+    }
+
+    @Test
+    fun onboardingIsNotCompletedUntilWrittenAndStaysCompleted() = runTest {
+        val source = DataStoreSettingsDataSource(FakePreferencesDataStore())
+        assertThat(source.observeSettings().first().onboardingCompleted).isEqualTo(false)
+
+        source.setOnboardingCompleted()
+        source.setOnboardingCompleted()
+
+        assertThat(source.observeSettings().first().onboardingCompleted).isEqualTo(true)
     }
 
     @Test
