@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher icon and splash icon background (fixed brand colour). -->
+    <color name="brand_blue">#0B57D0</color>
+    <!-- System splash background = the app background token. -->
+    <color name="splash_background">#F6F7F9</color>
+</resources>
