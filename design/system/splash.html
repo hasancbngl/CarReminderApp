@@ -73,25 +73,10 @@
   .full .screen { height: auto; }
   .full .screen .scroll { overflow: visible; flex: none; }
 
-  /* ============ New components for this page (proposed) ============ */
-  /* App icon tile: primary square + car, the same mark as the brand chip */
-  .app-tile { display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: var(--on-primary); flex-shrink: 0; }
-  .app-tile .ic { stroke-width: 1.6; }
-  .app-tile.xl { width: 112px; height: 112px; border-radius: 30px; }
-  .app-tile.xl .ic { width: 64px; height: 64px; }
-  .app-tile.lg { width: 88px; height: 88px; border-radius: 24px; }
-  .app-tile.lg .ic { width: 52px; height: 52px; }
-  .app-tile.md { width: 72px; height: 72px; border-radius: 20px; }
-  .app-tile.md .ic { width: 42px; height: 42px; }
-  .app-tile.sm { width: 48px; height: 48px; border-radius: 14px; }
-  .app-tile.sm .ic { width: 28px; height: 28px; }
-  .app-tile.round { border-radius: 50%; }
-
-  /* Page indicator (carousel) */
-  .dots { display: flex; gap: 8px; align-items: center; }
-  .dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: var(--r-full); background: var(--outline-variant); cursor: pointer; transition: width var(--dur-medium) var(--ease-standard), background var(--dur-medium) var(--ease-standard); }
-  .dots button[aria-current="true"] { width: 24px; background: var(--primary); }
-
+  /* App icon frames */
+  .icon-box { height: 200px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+  .app-tile.squircle { border-radius: 36px; }
+  .app-tile.ios { border-radius: 25px; }
   /* Step number badge */
   .step-n { width: 32px; height: 32px; border-radius: 16px; background: var(--primary-container); color: var(--on-primary-container); display: inline-flex; align-items: center; justify-content: center; font: 500 14px/20px var(--font-sans); flex-shrink: 0; }
   .step-n.sm { width: 24px; height: 24px; border-radius: 12px; font-size: 12px; }
@@ -205,18 +190,19 @@
     </div>
   </div>
   <nav class="jump" aria-label="Splash groups">
+    <a class="chip sl" href="#g-icon">App icon · 3</a>
     <a class="chip sl" href="#g-launch">Launch splash · 2</a>
-    <a class="chip sl" href="#g-a">A · Carousel · 4</a>
-    <a class="chip sl" href="#g-b">B · Scrolling welcome · 2</a>
-    <a class="chip sl" href="#g-c">C · Compact card · 1</a>
+    <a class="chip sl" href="#g-a">A · Carousel (chosen) · 4</a>
+    <a class="chip sl" href="#g-b">B · history · 2</a>
+    <a class="chip sl" href="#g-c">C · history · 1</a>
   </nav>
 </header>
 
 <main>
-  <p class="intro">The first launch, before the notification rationale. The launch splash is the same for every variant. A, B and C are three ways to explain the app, and only one will be built. The language follows the device (Turkish if the device is Turkish, otherwise English). Use the EN / TR switch to compare. The carousel frames are live: Next, the dots and Skip all work. Shown once, never again after “Get started”.</p>
+  <p class="intro">The first launch, before the notification rationale. <b>Variant A · Carousel was chosen and is the one built.</b> B and C stay below as history only: do not build from them. The language follows the device (Turkish if the device is Turkish, otherwise English). Use the EN / TR switch to compare. The carousel frames are live: Next, the dots and Skip all work. Shown once, never again after “Get started”.</p>
   <div class="flow t-body-s" aria-label="First-launch flow">
     <span class="status ok">Launch splash</span><svg class="ic"><use href="#i-chev"/></svg>
-    <span class="status ok">Onboarding (A, B or C)</span><svg class="ic"><use href="#i-chev"/></svg>
+    <span class="status ok">Onboarding (A · Carousel)</span><svg class="ic"><use href="#i-chev"/></svg>
     <span class="status ok">Notification rationale</span><svg class="ic"><use href="#i-chev"/></svg>
     <span class="status ok">Empty car list</span>
   </div>
@@ -363,7 +349,7 @@
       <div class="ob-txt"><h2 class="t-headline-s">${t(pg.title)}</h2><p class="t-body-l">${t(pg.body)}</p></div>
       <div class="ob-foot">${last
         ? `<button class="btn btn-filled btn-lg btn-block sl" data-ob="start">${t('start')}</button>`
-        : `<div class="dots" role="tablist">${PAGES.map((_, k) => `<button type="button" data-ob="dot" data-i="${k}" aria-label="${k + 1} / ${PAGES.length}" aria-current="${k === i}"></button>`).join('')}</div><button class="btn btn-filled btn-lg sl" data-ob="next">${t('next')}</button>`}
+        : `<div class="page-dots" role="tablist">${PAGES.map((_, k) => `<button type="button" data-ob="dot" data-i="${k}" aria-label="${k + 1} / ${PAGES.length}" aria-current="${k === i}"></button>`).join('')}</div><button class="btn btn-filled btn-lg sl" data-ob="next">${t('next')}</button>`}
       </div>
     </div>`;
   }
@@ -410,17 +396,24 @@
   }
 
   // ------------------------------------------------------------------ gallery
+  const glyph = (size, extra) => `<span class="app-tile ${size} brand ${extra || ''}" aria-hidden="true">${icon('car')}</span>`;
+  const iconBox = (inner, bg) => `<div class="icon-box" style="background:${bg}">${inner}</div>`;
   const GROUPS = [
+    { id: 'icon', title: 'App icon', note: 'The launcher icon on both platforms: the car line glyph (1.6 stroke) in white on the fixed brand blue #0B57D0, in light and dark themes alike. Android uses an adaptive icon (the launcher picks the mask) with a monochrome layer for themed icons; iOS uses one opaque 1024 px square that the system rounds.', raw: true, frames: [
+      { t: 'Android · adaptive', n: 'Circle and squircle masks', html: () => iconBox(glyph('xl', 'round') + glyph('xl', 'squircle'), 'var(--surface-container-high)') },
+      { t: 'Android 13+ · themed', n: 'Monochrome layer, tinted by the wallpaper', html: () => iconBox(`<span class="app-tile xl round" style="background:#D3E3FD;color:#0B3D78" aria-hidden="true">${icon('car')}</span>`, 'var(--surface-container-high)') },
+      { t: 'iOS', n: '1024 px square, rounded by the system', html: () => iconBox(glyph('xl', 'ios'), 'var(--surface-container-high)') },
+    ] },
     { id: 'launch', title: 'Launch splash', note: 'Shared by every variant. The system splash is drawn by the OS (iOS launch screen, Android 12+ SplashScreen API): background colour and app icon only, no text. The branded frame stays up while the database opens, then the onboarding starts.', frames: [
       { t: 'System splash', n: prefs.platform === 'android' ? 'Android 12+ SplashScreen: icon in its circle mask' : 'iOS launch screen: background + icon', body: launchSystem },
       { t: 'Branded hold', n: 'Icon, app name and tagline, while the app loads', body: launchBranded },
     ] },
-    { id: 'a', title: 'A · Carousel', note: 'Four swipeable pages, each with an illustration made from real components. Skip jumps to the last page. The last page swaps the dots and Next for a full-width “Get started”. The frames are live, so you can try Next and the dots.', frames: PAGES.map((pg, i) => ({ t: `Page ${i + 1} · ${pg.cap[0]}`, n: pg.cap[1], carousel: i })) },
-    { id: 'b', title: 'B · Scrolling welcome', note: 'One page that scrolls: what the app tracks, three numbered steps, the reminder schedule and the privacy note. “Get started” stays pinned at the bottom.', frames: [
+    { id: 'a', title: 'A · Carousel (chosen)', note: 'Chosen: this is the onboarding to build. Four swipeable pages, each with an illustration made from real components. Skip jumps to the last page. The last page swaps the dots and Next for a full-width “Get started”. The frames are live, so you can try Next and the dots.', frames: PAGES.map((pg, i) => ({ t: `Page ${i + 1} · ${pg.cap[0]}`, n: pg.cap[1], carousel: i })) },
+    { id: 'b', title: 'B · Scrolling welcome (history)', note: 'Not chosen, kept for reference only. One page that scrolls: what the app tracks, three numbered steps, the reminder schedule and the privacy note. “Get started” stays pinned at the bottom.', frames: [
       { t: 'Welcome · top', n: 'As it opens', body: welcomeBody },
       { t: 'Welcome · full length', n: 'Whole page, unscrolled', body: welcomeBody, full: true },
     ] },
-    { id: 'c', title: 'C · Compact card', note: 'Everything on one screen, no paging or scrolling. The five items as an icon strip, three short steps, then the reminder and privacy lines. The fastest way into the app.', frames: [
+    { id: 'c', title: 'C · Compact card (history)', note: 'Not chosen, kept for reference only. Everything on one screen, no paging or scrolling. The five items as an icon strip, three short steps, then the reminder and privacy lines. The fastest way into the app.', frames: [
       { t: 'Compact welcome', n: 'One screen, one button', body: compactBody },
     ] },
   ];
@@ -428,14 +421,15 @@
   function build() {
     document.documentElement.setAttribute('data-theme', prefs.theme);
     document.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(prefs[b.dataset.k] === b.dataset.v)));
-    GROUPS[0].frames[0].n = prefs.platform === 'android' ? 'Android 12+ SplashScreen: icon in its circle mask' : 'iOS launch screen: background + icon';
+    GROUPS[1].frames[0].n = prefs.platform === 'android' ? 'Android 12+ SplashScreen: icon in its circle mask' : 'iOS launch screen: background + icon';
     let n = 0;
     document.getElementById('groups').innerHTML = GROUPS.map((g) => `
       <section class="grp" id="g-${g.id}">
-        <h2>${esc(g.title)}<span>${g.frames.length} ${g.frames.length === 1 ? 'screen' : 'screens'}</span></h2>
+        <h2>${esc(g.title)}<span>${g.frames.length} ${g.raw ? 'icons' : g.frames.length === 1 ? 'screen' : 'screens'}</span></h2>
         <p>${esc(g.note)}</p>
         <div class="frames">${g.frames.map((f) => {
           n++; const id = `${g.id}-${n}`;
+          if (g.raw) return `<figure><div style="width:${290 * Number(prefs.zoom) / 0.6}px">${f.html()}</div><figcaption><span class="num">${String(n).padStart(2, '0')}</span><b>${esc(f.t)}</b><span>${esc(f.n)}</span></figcaption></figure>`;
           let body;
           if (f.carousel !== undefined) { if (carousel[id] === undefined) carousel[id] = f.carousel; body = carouselBody(id, carousel[id]); }
           else body = f.body();

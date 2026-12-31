@@ -204,6 +204,8 @@
   <h4>Display</h4>
   <a href="#c-status">Status chip</a>
   <a href="#c-plate">Plate tag</a>
+  <a href="#c-apptile">App icon tile</a>
+  <a href="#c-pagedots">Page indicator</a>
   <a href="#c-progress">Progress</a>
   <a href="#c-carcard">Car card</a>
   <a href="#c-items">Tracked item rows</a>
@@ -513,6 +515,28 @@
       <div class="cell"><small>short</small><span class="plate">35 RTY 77</span></div>
       <div class="cell"><small>large</small><span class="plate lg">06 KLM 482</span></div>
       <div class="cell"><small>in app bar</small><span class="t-plate-l">34 ABC 123</span></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-apptile">
+    <h2>App icon tile</h2>
+    <p class="lead">The app's mark: the car line icon (1.6 stroke) on a rounded square. Inside the app it uses <code>primary</code> / <code>onPrimary</code>, so it follows the theme. The launcher icon and the system splash use the fixed brand colours (<code>#0B57D0</code> and white) in both themes. On Android the launcher masks it (circle, squircle), and Android 12+ shows it in a circle on the system splash.</p>
+    <div class="demo">
+      <div class="cell"><small>xl · 112 dp · r 30</small><span class="app-tile xl"><svg class="ic"><use href="#i-car"/></svg></span></div>
+      <div class="cell"><small>lg · 88 dp · r 24 · branded hold, onboarding</small><span class="app-tile lg"><svg class="ic"><use href="#i-car"/></svg></span></div>
+      <div class="cell"><small>md · 72 dp · r 20</small><span class="app-tile md"><svg class="ic"><use href="#i-car"/></svg></span></div>
+      <div class="cell"><small>sm · 48 dp · r 14</small><span class="app-tile sm"><svg class="ic"><use href="#i-car"/></svg></span></div>
+      <div class="cell"><small>round · Android 12+ splash</small><span class="app-tile xl round"><svg class="ic"><use href="#i-car"/></svg></span></div>
+      <div class="cell"><small>brand · launcher icon</small><span class="app-tile xl brand"><svg class="ic"><use href="#i-car"/></svg></span></div>
+    </div>
+  </section>
+
+  <section class="doc-sec" id="c-pagedots">
+    <h2>Page indicator</h2>
+    <p class="lead">Used only in the onboarding carousel. 8 dp dots with 8 dp gaps; the current page stretches into a 24 dp <code>primary</code> pill (300 ms, standard easing), the others are <code>outlineVariant</code>. Tapping a dot goes to that page. Each dot is announced as “2 / 4”.</p>
+    <div class="demo">
+      <div class="cell"><small>page 1 of 4</small><div class="page-dots"><button aria-current="true" aria-label="1 / 4"></button><button aria-label="2 / 4"></button><button aria-label="3 / 4"></button><button aria-label="4 / 4"></button></div></div>
+      <div class="cell"><small>page 3 of 4</small><div class="page-dots"><button aria-label="1 / 4"></button><button aria-label="2 / 4"></button><button aria-current="true" aria-label="3 / 4"></button><button aria-label="4 / 4"></button></div></div>
     </div>
   </section>
 
