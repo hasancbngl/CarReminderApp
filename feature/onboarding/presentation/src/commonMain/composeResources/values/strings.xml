@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Reminder</string>
+    <string name="skip">Skip</string>
+    <string name="next">Next</string>
+    <string name="get_started">Get started</string>
+    <string name="page_of">%1$d / %2$d</string>
+
+    <string name="welcome_title">Your car’s dates, in one place</string>
+    <string name="welcome_body">Insurance, kasko, vehicle inspection, oil change and MTV, for every car you own.</string>
+    <string name="items_title">Five things, tracked for you</string>
+    <string name="items_body">Each one gets a due date. Kasko and MTV are optional.</string>
+    <string name="status_title">See what’s due at a glance</string>
+    <string name="status_body">Items due within 14 days turn amber, overdue ones turn red. Tap Mark done and the next due date moves forward.</string>
+    <string name="remind_title">Reminders before it’s late</string>
+    <string name="remind_body">We remind you 14, 7 and 3 days before each due date, at 10:00. Update your km now and then so the oil estimate stays right.</string>
+
+    <!-- Illustration sample data -->
+    <string name="sample_plate" translatable="false">34 ABC 123</string>
+    <string name="sample_car" translatable="false">Fiat Egea 2021</string>
+    <string name="sample_car_short" translatable="false">Fiat Egea</string>
+    <string name="mark_done">Mark done</string>
+    <plurals name="notif_due_title">
+        <item quantity="one">%1$s due in %2$d day</item>
+        <item quantity="other">%1$s due in %2$d days</item>
+    </plurals>
+    <string name="notif_due_body_ends">%1$s · %2$s ends on %3$s.</string>
+    <string name="notif_km_title">What’s your km now?</string>
+    <string name="notif_km_body">A quick update keeps the oil change estimate right.</string>
+</resources>

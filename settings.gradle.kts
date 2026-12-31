@@ -39,7 +39,7 @@ include(":core:presentation")
 include(":core:designsystem")
 include(":core:testing")
 
-val features = listOf("carlist", "cardetail", "caredit", "history", "kmupdate", "settings")
+val features = listOf("carlist", "cardetail", "caredit", "history", "kmupdate", "settings", "onboarding")
 features.forEach { feature ->
     include(":feature:$feature:domain")
     include(":feature:$feature:data")

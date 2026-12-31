@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Reminder</string>
+    <string name="skip">Geç</string>
+    <string name="next">İleri</string>
+    <string name="get_started">Başlayın</string>
+    <string name="page_of">%1$d / %2$d</string>
+
+    <string name="welcome_title">Aracınızın tarihleri tek bir yerde</string>
+    <string name="welcome_body">Sigorta, kasko, araç muayenesi, yağ değişimi ve MTV; tüm araçlarınız için.</string>
+    <string name="items_title">Sizin için takip edilen beş kalem</string>
+    <string name="items_body">Her birinin bir son tarihi vardır. Kasko ve MTV isteğe bağlıdır.</string>
+    <string name="status_title">Yaklaşanları bir bakışta görün</string>
+    <string name="status_body">14 gün içinde dolacak kalemler turuncu, gecikenler kırmızı görünür. Yapıldı’ya dokunun, sonraki tarih ileri alınır.</string>
+    <string name="remind_title">Geç kalmadan hatırlatma</string>
+    <string name="remind_body">Her son tarihten 14, 7 ve 3 gün önce saat 10:00’da hatırlatırız. Yağ değişimi tahmini doğru kalsın diye km’nizi ara sıra güncelleyin.</string>
+
+    <string name="mark_done">Yapıldı</string>
+    <plurals name="notif_due_title">
+        <item quantity="one">%1$s için %2$d gün kaldı</item>
+        <item quantity="other">%1$s için %2$d gün kaldı</item>
+    </plurals>
+    <string name="notif_due_body_ends">%1$s · %2$s, %3$s tarihinde bitiyor.</string>
+    <string name="notif_km_title">Şu an kaç km?</string>
+    <string name="notif_km_body">Kısa bir güncelleme yağ değişimi tahminini doğru tutar.</string>
+</resources>

@@ -31,6 +31,9 @@ enum class AppCardTone {
 
     /** Due-soon container, no border (stale km card). */
     FilledDueSoon,
+
+    /** surfaceContainerLowest, no border, elevation 1: cards inside onboarding illustrations (`.ob-art .card`). */
+    Raised,
 }
 
 /** Flat card, 16 dp corners. Clickable when [onClick] is set (the car card). Content has no padding. */
@@ -48,15 +51,19 @@ fun AppCard(
         AppCardTone.OutlinedOverdue -> Triple(colors.surfaceContainerLowest, colors.onSurface, AppTheme.colors.statusOverOutline)
         AppCardTone.Tonal -> Triple(colors.secondaryContainer, colors.onSecondaryContainer, null)
         AppCardTone.FilledDueSoon -> Triple(AppTheme.colors.statusSoonContainer, AppTheme.colors.statusSoonOn, null)
+        AppCardTone.Raised -> Triple(colors.surfaceContainerLowest, colors.onSurface, null)
     }
     val cardColors = CardDefaults.outlinedCardColors(containerColor = container, contentColor = contentColor)
+    val elevation = CardDefaults.outlinedCardElevation(
+        defaultElevation = if (tone == AppCardTone.Raised) AppTheme.elevation.level1 else AppTheme.elevation.level0,
+    )
     val border = borderColor?.let { BorderStroke(1.dp, it) } ?: BorderStroke(0.dp, Color.Transparent)
     val shape = AppTheme.shapes.xl
     val fullWidth = modifier.fillMaxWidth()
     if (onClick != null) {
-        OutlinedCard(onClick = onClick, modifier = fullWidth, shape = shape, colors = cardColors, border = border, content = content)
+        OutlinedCard(onClick = onClick, modifier = fullWidth, shape = shape, colors = cardColors, elevation = elevation, border = border, content = content)
     } else {
-        OutlinedCard(modifier = fullWidth, shape = shape, colors = cardColors, border = border, content = content)
+        OutlinedCard(modifier = fullWidth, shape = shape, colors = cardColors, elevation = elevation, border = border, content = content)
     }
 }
 

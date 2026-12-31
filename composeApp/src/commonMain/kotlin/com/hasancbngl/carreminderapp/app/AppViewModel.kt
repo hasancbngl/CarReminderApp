@@ -20,10 +20,12 @@ import kotlinx.datetime.LocalTime
 
 /**
  * @property isLoaded `false` until the settings were read; nothing is asked before that.
- * @property showRationale the first-launch "Get reminders?" dialog is open.
+ * @property showOnboarding the first-launch carousel is shown instead of the app.
+ * @property showRationale the first-launch "Get reminders?" dialog is open (only after onboarding).
  */
 data class AppState(
     val isLoaded: Boolean = false,
+    val showOnboarding: Boolean = false,
     val showRationale: Boolean = false,
     val notificationTime: LocalTime = AppSettings.DEFAULT_NOTIFICATION_TIME,
     val language: AppLanguage = AppLanguage.DEVICE,
@@ -39,7 +41,7 @@ sealed interface AppAction {
     data class OnPermissionResult(val granted: Boolean) : AppAction
 }
 
-/** App-wide state: the first-launch notification prompt and the language override. */
+/** App-wide state: first-launch onboarding, the notification prompt and the language override. */
 class AppViewModel(
     private val settings: SettingsLocalDataSource,
     private val snackbarController: SnackbarController,
@@ -51,7 +53,8 @@ class AppViewModel(
     val state: StateFlow<AppState> = combine(settings.observeSettings(), promptHandled) { s, handled ->
         AppState(
             isLoaded = true,
-            showRationale = !s.notificationPermissionAsked && !handled,
+            showOnboarding = !s.onboardingCompleted,
+            showRationale = s.onboardingCompleted && !s.notificationPermissionAsked && !handled,
             notificationTime = s.notificationTime,
             language = s.language,
         )

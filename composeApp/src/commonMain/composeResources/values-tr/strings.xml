@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Branded hold screen while the app loads -->
+    <string name="app_name">Car Reminder</string>
+    <string name="app_tagline">Aracınızla ilgili hiçbir tarihi kaçırmayın.</string>
+
     <string name="rationale_title">Hatırlatıcılar açılsın mı?</string>
     <string name="rationale_body">Her son tarihten 14, 7 ve 3 gün önce saat %1$s’da hatırlatırız. Hiçbir veri telefonunuzdan çıkmaz.</string>
     <string name="rationale_not_now">Şimdi değil</string>

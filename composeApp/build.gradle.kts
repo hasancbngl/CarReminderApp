@@ -23,6 +23,8 @@ kotlin {
             implementation(projects.feature.kmupdate.presentation)
             implementation(projects.feature.settings.data)
             implementation(projects.feature.settings.presentation)
+            implementation(projects.feature.onboarding.data)
+            implementation(projects.feature.onboarding.presentation)
 
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.bundles.koin.common)

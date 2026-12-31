@@ -24,6 +24,9 @@ class AppViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val snackbars = SnackbarController(TestScope(dispatcher))
 
+    /** Onboarding finished: the state every rationale test starts from. */
+    private val onboarded = AppSettings(onboardingCompleted = true)
+
     @BeforeTest
     fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -32,7 +35,7 @@ class AppViewModelTest {
 
     @Test
     fun firstLaunchShowsTheRationaleWithTheSavedTime() = runTest {
-        val vm = AppViewModel(FakeSettings(AppSettings(notificationTime = LocalTime(9, 30))), snackbars)
+        val vm = AppViewModel(FakeSettings(onboarded.copy(notificationTime = LocalTime(9, 30))), snackbars)
 
         vm.state.test {
             val state = expectMostRecentItem()
@@ -44,7 +47,7 @@ class AppViewModelTest {
 
     @Test
     fun nothingIsShownBeforeTheSettingsAreRead() {
-        val vm = AppViewModel(FakeSettings(), snackbars)
+        val vm = AppViewModel(FakeSettings(onboarded), snackbars)
 
         assertThat(vm.state.value.showRationale).isFalse()
         assertThat(vm.state.value.isLoaded).isFalse()
@@ -52,14 +55,14 @@ class AppViewModelTest {
 
     @Test
     fun onceAskedTheRationaleNeverShowsAgain() = runTest {
-        val vm = AppViewModel(FakeSettings(AppSettings(notificationPermissionAsked = true)), snackbars)
+        val vm = AppViewModel(FakeSettings(onboarded.copy(notificationPermissionAsked = true)), snackbars)
 
         vm.state.test { assertThat(expectMostRecentItem().showRationale).isFalse() }
     }
 
     @Test
     fun notNowClosesTheRationaleAndSavesThatItWasAsked() = runTest {
-        val settings = FakeSettings()
+        val settings = FakeSettings(onboarded)
         val vm = AppViewModel(settings, snackbars)
 
         vm.state.test {
@@ -71,7 +74,7 @@ class AppViewModelTest {
 
     @Test
     fun continueClosesTheRationaleButOnlyTheAnswerSavesIt() = runTest {
-        val settings = FakeSettings()
+        val settings = FakeSettings(onboarded)
         val vm = AppViewModel(settings, snackbars)
 
         vm.state.test {
@@ -87,7 +90,7 @@ class AppViewModelTest {
 
     @Test
     fun allowingShowsRemindersAreOnAndDenyingShowsNothing() = runTest {
-        val vm = AppViewModel(FakeSettings(), snackbars)
+        val vm = AppViewModel(FakeSettings(onboarded), snackbars)
 
         snackbars.messages.test {
             vm.onAction(AppAction.OnPermissionResult(granted = false))
@@ -99,7 +102,7 @@ class AppViewModelTest {
 
     @Test
     fun noPromptNeededIsSavedSilently() = runTest {
-        val settings = FakeSettings()
+        val settings = FakeSettings(onboarded)
         val vm = AppViewModel(settings, snackbars)
 
         snackbars.messages.test {
@@ -107,5 +110,47 @@ class AppViewModelTest {
             expectNoEvents()
         }
         assertThat(settings.settings.value.notificationPermissionAsked).isTrue()
+    }
+
+    @Test
+    fun firstLaunchShowsOnboardingAndHoldsTheRationaleBack() = runTest {
+        val vm = AppViewModel(FakeSettings(), snackbars)
+
+        vm.state.test {
+            val state = expectMostRecentItem()
+            assertThat(state.showOnboarding).isTrue()
+            assertThat(state.showRationale).isFalse()
+        }
+    }
+
+    @Test
+    fun finishingOnboardingMovesOnToTheRationale() = runTest {
+        val settings = FakeSettings()
+        val vm = AppViewModel(settings, snackbars)
+
+        vm.state.test {
+            settings.setOnboardingCompleted()
+            val state = expectMostRecentItem()
+            assertThat(state.showOnboarding).isFalse()
+            assertThat(state.showRationale).isTrue()
+        }
+    }
+
+    @Test
+    fun aSetUpAppShowsNeitherOnboardingNorTheRationale() = runTest {
+        val vm = AppViewModel(FakeSettings(onboarded.copy(notificationPermissionAsked = true)), snackbars)
+
+        vm.state.test {
+            val state = expectMostRecentItem()
+            assertThat(state.showOnboarding).isFalse()
+            assertThat(state.showRationale).isFalse()
+        }
+    }
+
+    @Test
+    fun onboardingIsNotShownBeforeTheSettingsAreRead() {
+        val vm = AppViewModel(FakeSettings(), snackbars)
+
+        assertThat(vm.state.value.showOnboarding).isFalse()
     }
 }
